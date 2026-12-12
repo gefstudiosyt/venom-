@@ -1,0 +1,26 @@
+itemGroup.venom=Venom: Symbiote Mod
+item.venom.venom_logo.name=Venom Logo
+item.venom.empty_vial.name=Empty Vial
+item.venom.symbiote_vial.name=Symbiote Vial
+item.venom.tendril_injector.name=Tendril Injector
+item.venom.anti_venom_serum.name=Anti-Venom Serum
+tile.venom.meteor_rock.name=Meteor Rock
+tile.venom.symbiote_core.name=Symbiote Core
+tile.venom.containment_vat.name=Containment Vat
+key.categories.venom=Venom
+key.venom.suit=Toggle Suit
+key.venom.tendril=Tendril Attack
+key.venom.spikes=Spike Burst
+key.venom.bite=Bite Heal
+key.venom.mind_control=Mind Control
+key.venom.climb=Wall Climb
+
+entity.venom.symbiote_slug.name=Symbiote Slug
+
+key.venom.ask_bond=Ask Bond Level
+key.venom.summon_slug=Summon Venom Slugling
+entity.venom.baby_symbiote_slug.name=Venom Slugling
+
+key.venom.grapple=Symbiote Grapple
+item.venom.sonic_bell.name=Sonic Bell
+entity.venom.symbiote.name=Symbiote

@@ -1,0 +1,1 @@
+{"type":"minecraft:crafting_shaped","pattern":[" SI"," RI","R  "],"key":{"S":{"item":"minecraft:slime_ball"},"I":{"item":"minecraft:iron_ingot"},"R":{"item":"minecraft:redstone"}},"result":{"item":"venom:tendril_injector"}}

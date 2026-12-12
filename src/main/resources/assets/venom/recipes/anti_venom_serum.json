@@ -1,0 +1,1 @@
+{"type":"minecraft:crafting_shaped","pattern":[" G ","DTD"," V "],"key":{"G":{"item":"minecraft:ghast_tear"},"D":{"item":"minecraft:diamond"},"T":{"item":"minecraft:totem_of_undying"},"V":{"item":"venom:empty_vial"}},"result":{"item":"venom:anti_venom_serum"}}

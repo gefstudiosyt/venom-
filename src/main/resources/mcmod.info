@@ -1,0 +1,9 @@
+[{
+  "modid": "venom",
+  "name": "Venom: Symbiote Mod",
+  "description": "Meteors, symbiote bonding, mind control and a hive mind.",
+  "version": "${version}",
+  "mcversion": "${mcversion}",
+  "authorList": ["You"],
+  "useDependencyInformation": false
+}]

@@ -1,0 +1,1 @@
+{"type":"minecraft:crafting_shaped","pattern":[" S ","GGG","GNG"],"key":{"S":{"item":"minecraft:stick"},"G":{"item":"minecraft:gold_ingot"},"N":{"item":"minecraft:noteblock"}},"result":{"item":"venom:sonic_bell"}}
