@@ -19,6 +19,7 @@ public class MessageSyncSymbiote implements IMessage {
     private int mind;
     private int retract;
     private int hiveFollowers;
+    private int biomass;
     private long ticks;
 
     public MessageSyncSymbiote() {}
@@ -31,6 +32,7 @@ public class MessageSyncSymbiote implements IMessage {
         mind = cap.getMindControlCooldown();
         retract = cap.getRetractCooldown();
         hiveFollowers = cap.getHiveFollowers();
+        biomass = cap.getBiomass();
         ticks = cap.getBondTicks();
     }
 
@@ -43,6 +45,7 @@ public class MessageSyncSymbiote implements IMessage {
         buffer.writeInt(mind);
         buffer.writeInt(retract);
         buffer.writeInt(hiveFollowers);
+        buffer.writeInt(biomass);
         buffer.writeLong(ticks);
     }
 
@@ -55,6 +58,7 @@ public class MessageSyncSymbiote implements IMessage {
         mind = buffer.readInt();
         retract = buffer.readInt();
         hiveFollowers = buffer.readInt();
+        biomass = buffer.readInt();
         ticks = buffer.readLong();
     }
 
@@ -75,6 +79,7 @@ public class MessageSyncSymbiote implements IMessage {
                 cap.setMindControlCooldown(message.mind);
                 cap.setRetractCooldown(message.retract);
                 cap.setHiveFollowers(message.hiveFollowers);
+                cap.setBiomass(message.biomass);
                 cap.setBondTicks(message.ticks);
             });
             return null;

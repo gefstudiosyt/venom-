@@ -39,16 +39,25 @@ public final class MindControlHandler {
             return;
         }
 
-        StringBuilder message = new StringBuilder("§5[Venom] §fBond level: ")
-                .append(level).append("/10.");
+        String name = cap.getType().getDisplayName();
+        StringBuilder message = new StringBuilder("\u00a75[").append(name).append("] \u00a7fYour bond is at Phase ")
+                .append(level).append(". ").append(DialogueHandler.statusVoice(level));
         if (level < 10) {
             long remaining = Math.max(0L, BondProgression.ticksForPhase(level + 1) - cap.getBondTicks());
-            message.append(" Next evolution: Phase ").append(level + 1)
-                    .append(" in ").append(formatDuration(remaining)).append(".");
+            message.append(" Phase ").append(level + 1).append(" is approaching (")
+                    .append(formatDuration(remaining)).append(").");
         } else {
             int capacity = BondProgression.hiveCapacity(cap);
+            int sluglings = 0;
+            int controlled = 0;
+            for (Entity entity : new ArrayList<Entity>(player.world.loadedEntityList)) {
+                if (!ThrallHelper.isOwnedBy(entity, player.getUniqueID())) continue;
+                if (entity instanceof EntityBabySymbioteSlug) sluglings++;
+                else if (ThrallHelper.isThrall(entity)) controlled++;
+            }
             message.append(" Hive followers: ").append(cap.getHiveFollowers())
-                    .append("/").append(capacity).append(".");
+                    .append("/").append(capacity).append(" (").append(sluglings)
+                    .append(" sluglings, ").append(controlled).append(" controlled creatures).");
             if (capacity < VenomConfig.hive.maxFollowers) {
                 message.append(" Next hive slot in ")
                         .append(formatDuration(BondProgression.ticksUntilNextHiveSlot(cap))).append(".");
@@ -58,6 +67,10 @@ public final class MindControlHandler {
             message.append(" Summon with J; command a takeover with N.");
         }
         player.sendMessage(new TextComponentString(message.toString()));
+        if (VenomConfig.biomass.enabled) {
+            player.sendMessage(new TextComponentString("\u00a75[" + name + "] \u00a77Biomass: "
+                    + cap.getBiomass() + "/" + VenomConfig.biomass.maxBiomass + "."));
+        }
     }
 
     public static void summonSlug(EntityPlayer player) {
@@ -72,6 +85,13 @@ public final class MindControlHandler {
         if (cap.getHiveFollowers() >= capacity) {
             player.sendMessage(new TextComponentString("§5[Venom] §7The hive is full: "
                     + cap.getHiveFollowers() + "/" + capacity + ". Our capacity grows as the bond matures."));
+            return;
+        }
+
+        int cost = VenomConfig.biomass.enabled ? VenomConfig.biomass.slugCost : 0;
+        if (cost > 0 && !BiomassHandler.spend(player, cost)) {
+            player.sendMessage(new TextComponentString("\u00a75[Venom] \u00a77We need " + cost
+                    + " biomass to birth another slugling. Hunt, and we will have it."));
             return;
         }
 
@@ -90,6 +110,7 @@ public final class MindControlHandler {
             player.sendMessage(new TextComponentString("§5[Venom] §fA loyal slugling joins the hive. "
                     + cap.getHiveFollowers() + "/" + capacity + " followers."));
         } else {
+            BiomassHandler.add(player, cost);
             player.sendMessage(new TextComponentString("§5[Venom] §7There is no room for a slugling here."));
         }
     }

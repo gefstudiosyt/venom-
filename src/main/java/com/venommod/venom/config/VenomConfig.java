@@ -14,6 +14,8 @@ public class VenomConfig {
     public static Weakness weakness = new Weakness();
     public static Abilities abilities = new Abilities();
     public static Hive hive = new Hive();
+    public static Biomass biomass = new Biomass();
+    public static Dialogue dialogue = new Dialogue();
 
     public static class Meteor {
         @Config.Comment("Enable natural meteor craters in the Overworld.") public boolean enabled = true;
@@ -76,6 +78,47 @@ public class VenomConfig {
         @Config.RangeInt(min=20,max=1728000) public int ticksPerExtraFollower = 12000;
         @Config.Comment("Maximum combined number of summoned slugs and converted creatures.")
         @Config.RangeInt(min=3,max=32) public int maxFollowers = 8;
+    }
+    public static class Biomass {
+        @Config.Comment("Turn the biomass system off to make every biomass cost free and stop gaining it.")
+        public boolean enabled = true;
+        @Config.RangeInt(min=10,max=5000) public int maxBiomass = 200;
+        @Config.Comment("Biomass a new bond starts with.")
+        @Config.RangeInt(min=0,max=5000) public int startingBiomass = 20;
+        @Config.Comment("Biomass gained = victim max health divided by this value.")
+        @Config.RangeDouble(min=0.5,max=100) public double healthPerBiomass = 4.0D;
+        @Config.Comment("Victims with at least this much max health count as strong.")
+        @Config.RangeInt(min=2,max=1000) public int strongHealth = 40;
+        @Config.RangeDouble(min=1,max=10) public double strongMultiplier = 2.0D;
+        @Config.Comment("Percent of the normal biomass gained when the hive (sluglings, controlled creatures) makes the kill.")
+        @Config.RangeInt(min=0,max=100) public int hiveKillPercent = 50;
+        @Config.Comment("The symbiote automatically spends biomass to heal you (below half health) and your sluglings.")
+        public boolean autoUse = true;
+        @Config.RangeInt(min=0,max=1000) public int healCost = 5;
+        @Config.RangeDouble(min=0.5,max=40) public double healAmount = 4.0D;
+        @Config.RangeInt(min=0,max=1000) public int slugHealCost = 3;
+        @Config.Comment("Biomass spent to birth one slugling (J).")
+        @Config.RangeInt(min=0,max=1000) public int slugCost = 10;
+        @Config.Comment("Biomass spent to instantly mend a suit that was forced to retract.")
+        @Config.RangeInt(min=0,max=1000) public int repairCost = 15;
+    }
+    public static class Dialogue {
+        public boolean enabled = true;
+        @Config.Comment("Minimum ticks between any two spoken lines (20 ticks = 1 second).")
+        @Config.RangeInt(min=0,max=72000) public int cooldownTicks = 900;
+        @Config.Comment("Minimum ticks before the same kind of line can repeat.")
+        @Config.RangeInt(min=0,max=72000) public int perTriggerCooldownTicks = 3600;
+        @Config.Comment("Percent chance a line is spoken when its trigger happens (0 = never, except phase-ups).")
+        @Config.RangeInt(min=0,max=100) public int chancePercent = 100;
+        @Config.Comment("Lines used by Venom and the rare mutations. Carnage and Anti-Venom have their own built-in voices.")
+        public String[] hungry = {"We are hungry.", "Feed us. Feed us soon.", "Your stomach growls. So do we."};
+        public String[] hostile = {"Something is hunting us.", "Danger near. We are ready.", "We can smell it. It is close."};
+        public String[] lowHealth = {"WE MUST SURVIVE!", "We are hurt! Do not die, we need you!", "Fight! Fight or we both fall!"};
+        public String[] discovery = {"Interesting... there is something here.", "This place calls to us.", "We remember this... the fallen star."};
+        public String[] phaseUp = {"YES! WE ARE BECOMING STRONGER!", "We grow. We evolve. We are more.", "Can you feel it? WE ARE CHANGING!"};
+        public String[] killStrong = {"WE ARE PLEASED.", "A fine kill. We savor it.", "Strong prey. Good. Very good."};
+        public String[] fire = {"Fire... WE HATE FIRE!", "It burns! Away from the flames!", "Put it out! PUT IT OUT!"};
+        public String[] sonic = {"That sound! It tears at us!", "Make it stop! The noise!", "We cannot hold together..."};
     }
     @Mod.EventBusSubscriber(modid = Reference.MOD_ID)
     public static class Sync {

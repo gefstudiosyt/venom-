@@ -53,8 +53,14 @@ public final class AbilityHandler {
 
     private static void toggleSuit(EntityPlayer player, ISymbiote cap) {
         if (cap.getRetractCooldown() > 0) {
-            say(player, "The symbiote is too shaken to manifest.");
-            return;
+            int cost = VenomConfig.biomass.enabled ? VenomConfig.biomass.repairCost : 0;
+            if (cost > 0 && BiomassHandler.spend(player, cost)) {
+                cap.setRetractCooldown(0);
+                say(player, "Biomass mends the suit.");
+            } else {
+                say(player, "The symbiote is too shaken to manifest." + (cost > 0 ? " (" + cost + " biomass would mend it)" : ""));
+                return;
+            }
         }
         if (cap.getPhase().ordinal() < 2) {
             say(player, "The bond is too young to form a suit (Phase 2).");

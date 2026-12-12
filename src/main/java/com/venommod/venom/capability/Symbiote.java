@@ -9,6 +9,7 @@ public class Symbiote implements ISymbiote {
     private int retractCooldown;
     private int hiveFollowers;
     private long bondTicks;
+    private int biomass;
 
     @Override public BondPhase getPhase() { return phase; }
     @Override public void setPhase(BondPhase value) { phase = value == null ? BondPhase.PHASE_0 : value; }
@@ -27,6 +28,9 @@ public class Symbiote implements ISymbiote {
     @Override public int getHiveFollowers() { return hiveFollowers; }
     @Override public void setHiveFollowers(int value) { hiveFollowers = Math.max(0, value); }
 
+    @Override public int getBiomass() { return biomass; }
+    @Override public void setBiomass(int value) { biomass = Math.max(0, value); }
+
     @Override
     public void copyFrom(ISymbiote other) {
         if (other == null) return;
@@ -38,5 +42,6 @@ public class Symbiote implements ISymbiote {
         setRetractCooldown(other.getRetractCooldown());
         setBondTicks(other.getBondTicks());
         setHiveFollowers(other.getHiveFollowers());
+        setBiomass(other.getBiomass());
     }
 }

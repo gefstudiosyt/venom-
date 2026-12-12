@@ -32,6 +32,7 @@ public class SymbioteManager {
         cap.setPhase(BondPhase.PHASE_1);
         cap.setBondTicks(0);
         cap.setSuitActive(false);
+        cap.setBiomass(VenomConfig.biomass.enabled ? VenomConfig.biomass.startingBiomass : 0);
         CapabilityHandler.sync(player);
         player.world.playSound(null, player.posX, player.posY, player.posZ,
                 ModSounds.SYMBIOTE_BOND, SoundCategory.PLAYERS, 1.0F, 1.0F);
@@ -79,6 +80,7 @@ public class SymbioteManager {
         if (oldPhase != cap.getPhase()) {
             player.sendMessage(new TextComponentString("§5[Venom] §fBond evolved to Phase "
                     + cap.getPhase().ordinal() + " / 10."));
+            DialogueHandler.say(player, DialogueHandler.Trigger.PHASE_UP, true);
             player.world.playSound(null, player.posX, player.posY, player.posZ,
                     ModSounds.SYMBIOTE_BOND, SoundCategory.PLAYERS, 1.0F, 0.7F);
         }

@@ -17,6 +17,7 @@ public class SymbioteStorage implements Capability.IStorage<ISymbiote> {
         tag.setInteger("retractCooldown", value.getRetractCooldown());
         tag.setLong("bondTicks", value.getBondTicks());
         tag.setInteger("hiveFollowers", value.getHiveFollowers());
+        tag.setInteger("biomass", value.getBiomass());
         return tag;
     }
 
@@ -33,5 +34,6 @@ public class SymbioteStorage implements Capability.IStorage<ISymbiote> {
         value.setRetractCooldown(tag.getInteger("retractCooldown"));
         value.setBondTicks(tag.getLong("bondTicks"));
         value.setHiveFollowers(tag.getInteger("hiveFollowers"));
+        value.setBiomass(tag.getInteger("biomass"));
     }
 }
