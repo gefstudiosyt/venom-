@@ -16,9 +16,9 @@ import net.minecraftforge.client.model.ModelLoader;
 import net.minecraft.client.renderer.block.model.ModelResourceLocation;
 @Mod.EventBusSubscriber(modid=Reference.MOD_ID)
 public final class ModBlocks {
-    public static final Block METEOR_ROCK = new BlockMeteorRock().setRegistryName(Reference.MOD_ID,"meteor_rock").setUnlocalizedName("venom.meteor_rock").setCreativeTab(CreativeTabVenom.INSTANCE);
-    public static final Block SYMBIOTE_CORE = new BlockSymbioteCore().setRegistryName(Reference.MOD_ID,"symbiote_core").setUnlocalizedName("venom.symbiote_core").setCreativeTab(CreativeTabVenom.INSTANCE);
-    public static final Block CONTAINMENT_VAT = new BlockContainmentVat().setRegistryName(Reference.MOD_ID,"containment_vat").setUnlocalizedName("venom.containment_vat").setCreativeTab(CreativeTabVenom.INSTANCE);
+    public static final Block METEOR_ROCK = new BlockMeteorRock().setRegistryName(Reference.MOD_ID,"meteor_rock").setTranslationKey("venom.meteor_rock").setCreativeTab(CreativeTabVenom.INSTANCE);
+    public static final Block SYMBIOTE_CORE = new BlockSymbioteCore().setRegistryName(Reference.MOD_ID,"symbiote_core").setTranslationKey("venom.symbiote_core").setCreativeTab(CreativeTabVenom.INSTANCE);
+    public static final Block CONTAINMENT_VAT = new BlockContainmentVat().setRegistryName(Reference.MOD_ID,"containment_vat").setTranslationKey("venom.containment_vat").setCreativeTab(CreativeTabVenom.INSTANCE);
     private ModBlocks() {}
     @SubscribeEvent public static void registerBlocks(RegistryEvent.Register<Block> e) {
         e.getRegistry().registerAll(METEOR_ROCK, SYMBIOTE_CORE, CONTAINMENT_VAT);

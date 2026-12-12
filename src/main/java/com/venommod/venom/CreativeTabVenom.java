@@ -20,7 +20,7 @@ public class CreativeTabVenom extends CreativeTabs {
 
     @SideOnly(Side.CLIENT)
     @Override
-    public ItemStack getTabIconItem() {
+    public ItemStack createIcon() {
         Item icon = ForgeRegistries.ITEMS.getValue(new ResourceLocation(Reference.MOD_ID, "venom_logo"));
         return new ItemStack(icon == null || icon == Items.AIR ? Items.NETHER_STAR : icon);
     }
