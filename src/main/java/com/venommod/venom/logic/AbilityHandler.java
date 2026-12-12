@@ -155,13 +155,13 @@ public final class AbilityHandler {
         Vec3d eye = player.getPositionEyes(1.0F);
         Vec3d look = player.getLookVec();
         RayTraceResult hit = player.world.rayTraceBlocks(eye,
-                eye.addVector(look.x * range, look.y * range, look.z * range), false, true, false);
+                eye.add(look.x * range, look.y * range, look.z * range), false, true, false);
         if (hit == null || hit.typeOfHit != RayTraceResult.Type.BLOCK) {
             say(player, "No anchor in range.");
             return;
         }
         Vec3d dir = hit.hitVec.subtract(eye);
-        double len = dir.lengthVector();
+        double len = dir.length();
         if (len < 1.5D || !begin(player, 2)) return;
         Vec3d n = dir.scale(1.0D / len);
         double pull = Math.min(2.2D, 0.6D + len * 0.07D);

@@ -34,12 +34,12 @@ public class BlockSymbioteCore extends Block {
     }
 
     @Override
-    public void onBlockDestroyedByPlayer(World world, BlockPos pos, IBlockState state) {
+    public void onPlayerDestroy(World world, BlockPos pos, IBlockState state) {
         release(world, pos);
     }
 
     @Override
-    public void onBlockDestroyedByExplosion(World world, BlockPos pos, Explosion explosion) {
+    public void onExplosionDestroy(World world, BlockPos pos, Explosion explosion) {
         release(world, pos);
     }
 
