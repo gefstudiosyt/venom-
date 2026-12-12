@@ -115,74 +115,9 @@ public final class MindControlHandler {
         }
     }
 
+    /** N: starts a creature takeover (see TakeoverHandler). */
     public static void controlNearest(EntityPlayer player) {
-        if (player.world.isRemote || !player.hasCapability(CapabilityHandler.SYMBIOTE, null)) return;
-        ISymbiote cap = player.getCapability(CapabilityHandler.SYMBIOTE, null);
-        if (cap.getPhase().ordinal() < 10) {
-            player.sendStatusMessage(new TextComponentString("Reach Phase 10 to command the hive."), true);
-            return;
-        }
-        if (!cap.isSuitActive() || cap.getMindControlCooldown() > 0) {
-            player.sendStatusMessage(new TextComponentString("Activate the suit and let the hive recover first."), true);
-            return;
-        }
-
-        EntityCreature target = null;
-        double closest = 64.0D;
-        for (EntityCreature candidate : player.world.getEntitiesWithinAABB(
-                EntityCreature.class, player.getEntityBoundingBox().grow(8.0D))) {
-            if (!candidate.isEntityAlive()
-                    || candidate instanceof EntityBabySymbioteSlug
-                    || ThrallHelper.isThrall(candidate)
-                    || (candidate instanceof EntityTameable && ((EntityTameable) candidate).isTamed())) {
-                continue;
-            }
-            double distance = player.getDistanceSq(candidate);
-            if (distance < closest) {
-                closest = distance;
-                target = candidate;
-            }
-        }
-
-        if (target == null) {
-            player.sendStatusMessage(new TextComponentString("No suitable creature is close enough."), true);
-            return;
-        }
-
-        int required = Math.max(1, (int) Math.ceil(target.getMaxHealth() / 10.0D));
-        List<EntityBabySymbioteSlug> nearbySlugs = new ArrayList<EntityBabySymbioteSlug>();
-        for (EntityBabySymbioteSlug slug : player.world.getEntitiesWithinAABB(
-                EntityBabySymbioteSlug.class, target.getEntityBoundingBox().grow(10.0D))) {
-            if (slug.isEntityAlive() && slug.isOwnedBy(player.getUniqueID())) {
-                nearbySlugs.add(slug);
-            }
-        }
-
-        if (nearbySlugs.size() < required) {
-            player.sendMessage(new TextComponentString("§5[Venom] §7That creature needs "
-                    + required + " sluglings nearby; only " + nearbySlugs.size()
-                    + " are close enough. Stronger creatures need more."));
-            return;
-        }
-
-        long until = VenomConfig.hive.thrallDurationTicks == 0
-                ? 0L : player.world.getTotalWorldTime() + VenomConfig.hive.thrallDurationTicks;
-
-        ThrallHelper.mark(target, player.getUniqueID(), until);
-        target.setAttackTarget(null);
-        target.getNavigator().clearPath();
-
-        for (int i = 0; i < required; i++) {
-            nearbySlugs.get(i).setDead();
-        }
-
-        cap.setHiveFollowers(Math.max(0, cap.getHiveFollowers() - required + 1));
-        cap.setMindControlCooldown(VenomConfig.hive.mindControlCooldownTicks);
-        sync(player, cap);
-
-        player.sendMessage(new TextComponentString("§5[Venom] §fThe hive has taken control. "
-                + "Sluglings used: " + required + ". Followers: " + cap.getHiveFollowers()
-                + "/" + BondProgression.hiveCapacity(cap) + "."));
+        TakeoverHandler.start(player);
     }
 
     public static void releaseFollowerCount(Entity entity) {

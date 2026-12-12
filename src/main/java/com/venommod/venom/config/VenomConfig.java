@@ -78,6 +78,24 @@ public class VenomConfig {
         @Config.RangeInt(min=20,max=1728000) public int ticksPerExtraFollower = 12000;
         @Config.Comment("Maximum combined number of summoned slugs and converted creatures.")
         @Config.RangeInt(min=3,max=32) public int maxFollowers = 8;
+        @Config.Comment("Progress ticks a takeover needs while all required sluglings hold on (20 ticks = 1 second).")
+        @Config.RangeInt(min=20,max=2400) public int takeoverTicks = 100;
+        @Config.Comment("A takeover fails if it is not finished within this many ticks.")
+        @Config.RangeInt(min=40,max=6000) public int takeoverMaxTicks = 400;
+        @Config.Comment("Creatures up to this much max health need 1 slugling.")
+        @Config.RangeInt(min=1,max=1000) public int smallHealth = 12;
+        @Config.Comment("Creatures up to this much max health need 2 sluglings.")
+        @Config.RangeInt(min=1,max=1000) public int mediumHealth = 30;
+        @Config.Comment("Creatures up to this much max health need 3 sluglings; stronger ones cannot be taken.")
+        @Config.RangeInt(min=1,max=1000) public int largeHealth = 80;
+        @Config.Comment("Scales a creature's max health before the size check. 100 = normal, 200 = twice as hard.")
+        @Config.RangeInt(min=10,max=1000) public int takeoverDifficultyPercent = 100;
+        @Config.Comment("Allow bosses and very strong creatures to be taken over (always needs 3 sluglings).")
+        public boolean allowBosses = false;
+        @Config.Comment("How far from you (blocks) a creature can be to target it with N.")
+        @Config.RangeDouble(min=2,max=32) public double takeoverRange = 10.0D;
+        @Config.Comment("How far from the target (blocks) your sluglings can be to answer the call.")
+        @Config.RangeDouble(min=2,max=64) public double slugRange = 16.0D;
     }
     public static class Biomass {
         @Config.Comment("Turn the biomass system off to make every biomass cost free and stop gaining it.")
