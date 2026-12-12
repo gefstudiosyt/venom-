@@ -48,6 +48,7 @@ public class EntitySymbiote extends EntityCreature {
     }
 
     public static SymbioteType rollVariant(Random random) {
+        if (random.nextInt(1000) < VenomConfig.meteor.royalChancePermille) return SymbioteType.ROYAL;
         int roll = random.nextInt(100);
         if (roll < VenomConfig.meteor.antiVenomChance) return SymbioteType.ANTI_VENOM;
         int used = VenomConfig.meteor.antiVenomChance;
@@ -56,7 +57,7 @@ public class EntitySymbiote extends EntityCreature {
         if (roll < used + VenomConfig.meteor.rareMutationChance) {
             SymbioteType[] all = SymbioteType.values();
             SymbioteType first = SymbioteType.AZURE;
-            return all[first.ordinal() + random.nextInt(all.length - first.ordinal())];
+            return all[first.ordinal() + random.nextInt(SymbioteType.ROYAL.ordinal() - first.ordinal())];
         }
         return SymbioteType.VENOM;
     }

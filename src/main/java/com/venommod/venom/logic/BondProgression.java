@@ -2,6 +2,7 @@ package com.venommod.venom.logic;
 
 import com.venommod.venom.capability.BondPhase;
 import com.venommod.venom.capability.ISymbiote;
+import com.venommod.venom.capability.SymbioteType;
 import com.venommod.venom.config.VenomConfig;
 
 /** Shared progression thresholds for the server, status query, and hive capacity. */
@@ -46,13 +47,26 @@ public final class BondProgression {
             return 0;
         }
         long extraTicks = Math.max(0L, symbiote.getBondTicks() - ticksForPhase(10));
+        if (symbiote.getType() == SymbioteType.ROYAL) {
+            int royalInterval = Math.max(1, VenomConfig.royal.ticksPerExtraSlot);
+            int royalCapacity = VenomConfig.royal.startSlots + (int) (extraTicks / royalInterval);
+            return Math.min(Math.max(VenomConfig.royal.startSlots, VenomConfig.royal.maxSlots), royalCapacity);
+        }
         int interval = Math.max(1, VenomConfig.hive.ticksPerExtraFollower);
         int capacity = 3 + (int) (extraTicks / interval);
         return Math.min(Math.max(3, VenomConfig.hive.maxFollowers), capacity);
     }
 
+    /** The largest hive this bond can ever reach. */
+    public static int maxCapacity(ISymbiote symbiote) {
+        return symbiote != null && symbiote.getType() == SymbioteType.ROYAL
+                ? Math.max(VenomConfig.royal.startSlots, VenomConfig.royal.maxSlots)
+                : Math.max(3, VenomConfig.hive.maxFollowers);
+    }
+
     public static long ticksUntilNextHiveSlot(ISymbiote symbiote) {
-        long interval = Math.max(1L, VenomConfig.hive.ticksPerExtraFollower);
+        long interval = Math.max(1L, symbiote.getType() == SymbioteType.ROYAL
+                ? VenomConfig.royal.ticksPerExtraSlot : VenomConfig.hive.ticksPerExtraFollower);
         long extraTicks = Math.max(0L, symbiote.getBondTicks() - ticksForPhase(10));
         return interval - (extraTicks % interval);
     }

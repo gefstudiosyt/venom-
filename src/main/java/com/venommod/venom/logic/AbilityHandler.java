@@ -47,6 +47,8 @@ public final class AbilityHandler {
             case 5: MindControlHandler.askBondLevel(player); break;
             case 6: MindControlHandler.summonSlug(player); break;
             case 7: grapple(player); break;
+            case 8: RoyalFusionHandler.fuse(player, player.isSneaking()); break;
+            case 9: RoyalFusionHandler.cycleCommand(player); break;
             default: break;
         }
     }

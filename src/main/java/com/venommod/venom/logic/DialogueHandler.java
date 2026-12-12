@@ -104,6 +104,19 @@ public final class DialogueHandler {
                 default: return null;
             }
         }
+        if (type == SymbioteType.ROYAL) {
+            switch (trigger) {
+                case HUNGRY: return new String[] {"The hive is hungry. Feed your queen.", "A king must eat. Find us prey."};
+                case HOSTILE: return new String[] {"Intruders. The hive will answer.", "Something dares approach us. How bold."};
+                case LOW_HEALTH: return new String[] {"The hive will not lose its king!", "Rise, my children! Protect us!"};
+                case DISCOVERY: return new String[] {"The fallen star... this is where we began.", "Our birthplace. We remember."};
+                case PHASE_UP: return new String[] {"The hive grows. The throne draws near.", "More. More power for the crown."};
+                case KILL_STRONG: return new String[] {"A worthy tribute to the hive.", "It kneels now. As all shall."};
+                case FIRE: return new String[] {"Fire! Our children burn!", "Away from the flames, my king!"};
+                case SONIC: return new String[] {"The noise scatters the hive!", "Silence it! Our children cannot hear us!"};
+                default: return null;
+            }
+        }
         if (type == SymbioteType.ANTI_VENOM) {
             switch (trigger) {
                 case HUNGRY: return new String[] {"You should eat. We will wait with you.", "Rest and eat. Strength comes from care."};

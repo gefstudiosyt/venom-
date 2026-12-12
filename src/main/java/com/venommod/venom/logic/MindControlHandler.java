@@ -55,16 +55,19 @@ public final class MindControlHandler {
                 if (entity instanceof EntityBabySymbioteSlug) sluglings++;
                 else if (ThrallHelper.isThrall(entity)) controlled++;
             }
-            message.append(" Hive followers: ").append(cap.getHiveFollowers())
+            message.append(" Hive slots: ").append(cap.getHiveFollowers())
                     .append("/").append(capacity).append(" (").append(sluglings)
                     .append(" sluglings, ").append(controlled).append(" controlled creatures).");
-            if (capacity < VenomConfig.hive.maxFollowers) {
+            if (capacity < BondProgression.maxCapacity(cap)) {
                 message.append(" Next hive slot in ")
                         .append(formatDuration(BondProgression.ticksUntilNextHiveSlot(cap))).append(".");
             } else {
                 message.append(" Our hive has reached its current maximum capacity.");
             }
             message.append(" Summon with J; command a takeover with N.");
+            if (cap.getType() == com.venommod.venom.capability.SymbioteType.ROYAL) {
+                message.append(" As the Royal Symbiote we can fuse sluglings (K) and command the hive (Y).");
+            }
         }
         player.sendMessage(new TextComponentString(message.toString()));
         if (VenomConfig.biomass.enabled) {
@@ -82,13 +85,14 @@ public final class MindControlHandler {
         }
 
         int capacity = BondProgression.hiveCapacity(cap);
-        if (cap.getHiveFollowers() >= capacity) {
+        if (cap.getHiveFollowers() + SlugLevels.slotCost(1) > capacity) {
             player.sendMessage(new TextComponentString("§5[Venom] §7The hive is full: "
                     + cap.getHiveFollowers() + "/" + capacity + ". Our capacity grows as the bond matures."));
             return;
         }
 
-        int cost = VenomConfig.biomass.enabled ? VenomConfig.biomass.slugCost : 0;
+        boolean royal = cap.getType() == com.venommod.venom.capability.SymbioteType.ROYAL;
+        int cost = VenomConfig.biomass.enabled && !royal ? VenomConfig.biomass.slugCost : 0;
         if (cost > 0 && !BiomassHandler.spend(player, cost)) {
             player.sendMessage(new TextComponentString("\u00a75[Venom] \u00a77We need " + cost
                     + " biomass to birth another slugling. Hunt, and we will have it."));
@@ -105,10 +109,10 @@ public final class MindControlHandler {
         slug.setPosition(x, ground.getY(), z);
 
         if (player.world.spawnEntity(slug)) {
-            cap.setHiveFollowers(cap.getHiveFollowers() + 1);
+            cap.setHiveFollowers(cap.getHiveFollowers() + SlugLevels.slotCost(1));
             sync(player, cap);
             player.sendMessage(new TextComponentString("§5[Venom] §fA loyal slugling joins the hive. "
-                    + cap.getHiveFollowers() + "/" + capacity + " followers."));
+                    + cap.getHiveFollowers() + "/" + capacity + " hive slots."));
         } else {
             BiomassHandler.add(player, cost);
             player.sendMessage(new TextComponentString("§5[Venom] §7There is no room for a slugling here."));
@@ -127,7 +131,10 @@ public final class MindControlHandler {
         EntityPlayer owner = entity.world.getPlayerEntityByUUID(ownerId);
         if (owner == null || !owner.hasCapability(CapabilityHandler.SYMBIOTE, null)) return;
         ISymbiote cap = owner.getCapability(CapabilityHandler.SYMBIOTE, null);
-        cap.setHiveFollowers(Math.max(0, cap.getHiveFollowers() - 1));
+        int slots = entity instanceof EntityBabySymbioteSlug
+                ? SlugLevels.slotCost(((EntityBabySymbioteSlug) entity).getLevel())
+                : Math.max(1, entity.getEntityData().getInteger(TakeoverHandler.SLOTS_TAG));
+        cap.setHiveFollowers(Math.max(0, cap.getHiveFollowers() - slots));
         sync(owner, cap);
     }
 

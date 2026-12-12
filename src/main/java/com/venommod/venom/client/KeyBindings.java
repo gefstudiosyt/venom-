@@ -25,6 +25,10 @@ public class KeyBindings {
             new KeyBinding("key.venom.summon_slug", Keyboard.KEY_J, "key.categories.venom");
     public static final KeyBinding GRAPPLE =
             new KeyBinding("key.venom.grapple", Keyboard.KEY_C, "key.categories.venom");
+    public static final KeyBinding FUSE =
+            new KeyBinding("key.venom.fuse", Keyboard.KEY_K, "key.categories.venom");
+    public static final KeyBinding COMMAND =
+            new KeyBinding("key.venom.command", Keyboard.KEY_Y, "key.categories.venom");
     public static final KeyBinding CLIMB =
             new KeyBinding("key.venom.climb", Keyboard.KEY_LCONTROL, "key.categories.venom");
 
@@ -38,6 +42,8 @@ public class KeyBindings {
         ClientRegistry.registerKeyBinding(SUMMON_SLUG);
         ClientRegistry.registerKeyBinding(CLIMB);
         ClientRegistry.registerKeyBinding(GRAPPLE);
+        ClientRegistry.registerKeyBinding(FUSE);
+        ClientRegistry.registerKeyBinding(COMMAND);
     }
 
     @SubscribeEvent
@@ -50,6 +56,8 @@ public class KeyBindings {
         if (ASK_BOND.isPressed()) send(5);
         if (SUMMON_SLUG.isPressed()) send(6);
         if (GRAPPLE.isPressed()) send(7);
+        if (FUSE.isPressed()) send(8);
+        if (COMMAND.isPressed()) send(9);
     }
 
     private void send(int action) {

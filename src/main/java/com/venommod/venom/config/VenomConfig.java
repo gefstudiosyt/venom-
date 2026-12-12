@@ -16,6 +16,7 @@ public class VenomConfig {
     public static Hive hive = new Hive();
     public static Biomass biomass = new Biomass();
     public static Dialogue dialogue = new Dialogue();
+    public static Royal royal = new Royal();
 
     public static class Meteor {
         @Config.Comment("Enable natural meteor craters in the Overworld.") public boolean enabled = true;
@@ -29,6 +30,8 @@ public class VenomConfig {
         @Config.RangeInt(min=0,max=100) public int antiVenomChance = 2;
         @Config.Comment("Percent chance a released symbiote is one of the rare Azure/Verdant/Volt/Phantom mutations.")
         @Config.RangeInt(min=0,max=100) public int rareMutationChance = 10;
+        @Config.Comment("Chance in 1000 that a released symbiote is the very rare Royal Symbiote.")
+        @Config.RangeInt(min=0,max=1000) public int royalChancePermille = 5;
     }
     public static class Bond {
         @Config.RangeInt(min=20,max=1728000) public int ticksForPhase2 = 12000;
@@ -137,6 +140,37 @@ public class VenomConfig {
         public String[] killStrong = {"WE ARE PLEASED.", "A fine kill. We savor it.", "Strong prey. Good. Very good."};
         public String[] fire = {"Fire... WE HATE FIRE!", "It burns! Away from the flames!", "Put it out! PUT IT OUT!"};
         public String[] sonic = {"That sound! It tears at us!", "Make it stop! The noise!", "We cannot hold together..."};
+    }
+    public static class Royal {
+        @Config.Comment("Slugling stats for levels 1-4 (Normal, Fused, Greater, Royal).")
+        public double[] health = {8.0D, 20.0D, 48.0D, 120.0D};
+        public double[] damage = {2.5D, 4.5D, 7.0D, 12.0D};
+        public double[] armor = {0.0D, 2.0D, 8.0D, 14.0D};
+        public double[] speed = {0.30D, 0.30D, 0.28D, 0.26D};
+        @Config.Comment("Hive slots used by a level 1-4 slug. Fusing never changes the total unless you change these.")
+        public int[] slotCost = {1, 2, 4, 8};
+        @Config.Comment("Biomass needed to fuse into level 2, 3 and 4.")
+        public int[] fusionBiomass = {5, 15, 40};
+        @Config.Comment("Length of the fusion animation in ticks. 0 skips the animation.")
+        @Config.RangeInt(min=0,max=400) public int fusionTicks = 60;
+        @Config.RangeInt(min=0,max=6000) public int fusionCooldownTicks = 100;
+        @Config.Comment("Royal Symbiote hive: slots at Phase 10, then one more per interval, up to the maximum.")
+        @Config.RangeInt(min=3,max=128) public int startSlots = 8;
+        @Config.RangeInt(min=20,max=1728000) public int ticksPerExtraSlot = 6000;
+        @Config.RangeInt(min=3,max=256) public int maxSlots = 32;
+        @Config.Comment("How far (blocks) a Royal Slug's commands reach other sluglings.")
+        @Config.RangeInt(min=8,max=128) public int commandRange = 48;
+        @Config.Comment("A level 4 Royal Slug can take over bosses (the takeover then needs a level 4 slug).")
+        public boolean bossTakeover = true;
+        @Config.RangeInt(min=20,max=24000) public int devourCooldownTicks = 400;
+        @Config.RangeInt(min=10,max=200) public int devourTicks = 40;
+        @Config.RangeDouble(min=1,max=1000) public double devourDamage = 30.0D;
+        @Config.Comment("Percent of the Royal Devour damage that bosses take.")
+        @Config.RangeInt(min=0,max=100) public int devourBossPercent = 25;
+        @Config.Comment("Percent of its max health the Royal Slug heals when it devours.")
+        @Config.RangeInt(min=0,max=100) public int devourHealPercent = 25;
+        @Config.RangeInt(min=0,max=1000) public int devourBiomass = 10;
+        @Config.RangeDouble(min=2,max=32) public double devourRange = 8.0D;
     }
     @Mod.EventBusSubscriber(modid = Reference.MOD_ID)
     public static class Sync {
