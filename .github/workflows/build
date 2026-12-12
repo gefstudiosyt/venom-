@@ -1,0 +1,45 @@
+name: Build Mod
+
+on:
+  push:
+    branches: [ "**" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Build mod
+        run: |
+          echo "##### DIAGNOSTIC: what does the GTNH maven return to this runner? #####"
+          B=https://nexus.gtnewhorizons.com/repository/public/com/gtnewhorizons/retrofuturagradle
+          for u in \
+            "$B/com.gtnewhorizons.retrofuturagradle.gradle.plugin/1.4.0/com.gtnewhorizons.retrofuturagradle.gradle.plugin-1.4.0.pom" \
+            "$B/com.gtnewhorizons.retrofuturagradle.gradle.plugin/maven-metadata.xml" \
+            "$B/maven-metadata.xml" \
+            "https://nexus.gtnewhorizons.com/service/rest/v1/status"; do
+            echo "== $u"
+            curl -sS -m 30 --retry 2 -o /tmp/out.txt -w "HTTP %{http_code}\n" "$u" || echo "curl failed: $?"
+            head -c 500 /tmp/out.txt; echo
+          done
+          echo "== versions listed:"
+          curl -sS -m 30 "$B/maven-metadata.xml" | grep -o "<version>[^<]*" | tail -15 || true
+          echo "##### END DIAGNOSTIC #####"
+          chmod +x gradlew
+          ./gradlew build --no-daemon
+
+      - name: Upload mod JAR artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: venom-mod-1.12.2
+          path: build/libs/*.jar
+          if-no-files-found: error
