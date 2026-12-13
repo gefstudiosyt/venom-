@@ -15,7 +15,7 @@ import com.venommod.venom.entity.EntityBabySymbioteSlug;
 import com.venommod.venom.entity.EntitySymbiote;
 import com.venommod.venom.entity.EntitySymbioteSlug;
 import com.venommod.venom.init.ModSounds;
-import net.minecraft.entity.EntityCreature;
+import net.minecraft.entity.EntityLiving;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.passive.AbstractHorse;
 import net.minecraft.entity.passive.EntityTameable;
@@ -43,13 +43,13 @@ public final class TakeoverHandler {
     public static final String SLOTS_TAG = "VenomThrallSlots";
 
     private static final class Task {
-        final EntityCreature target;
+        final EntityLiving target;
         final List<EntityBabySymbioteSlug> slugs;
         final int required;
         final long startedAt;
         double progress;
 
-        Task(EntityCreature target, List<EntityBabySymbioteSlug> slugs, int required, long startedAt) {
+        Task(EntityLiving target, List<EntityBabySymbioteSlug> slugs, int required, long startedAt) {
             this.target = target;
             this.slugs = slugs;
             this.required = required;
@@ -79,7 +79,7 @@ public final class TakeoverHandler {
         return 4;
     }
 
-    private static boolean eligible(EntityCreature candidate) {
+    private static boolean eligible(EntityLiving candidate) {
         if (!candidate.isEntityAlive() || ThrallHelper.isThrall(candidate)) return false;
         if (candidate instanceof EntityBabySymbioteSlug || candidate instanceof EntitySymbioteSlug
                 || candidate instanceof EntitySymbiote) return false;
@@ -115,10 +115,10 @@ public final class TakeoverHandler {
             return;
         }
 
-        EntityCreature target = null;
+        EntityLiving target = null;
         double closest = Double.MAX_VALUE;
-        for (EntityCreature candidate : player.world.getEntitiesWithinAABB(
-                EntityCreature.class, player.getEntityBoundingBox().grow(VenomConfig.hive.takeoverRange))) {
+        for (EntityLiving candidate : player.world.getEntitiesWithinAABB(
+                EntityLiving.class, player.getEntityBoundingBox().grow(VenomConfig.hive.takeoverRange))) {
             if (!eligible(candidate)) continue;
             double distance = player.getDistanceSq(candidate);
             if (distance < closest) {
@@ -139,7 +139,7 @@ public final class TakeoverHandler {
             return;
         }
 
-        final EntityCreature chosen = target;
+        final EntityLiving chosen = target;
         List<EntityBabySymbioteSlug> owned = new ArrayList<EntityBabySymbioteSlug>();
         for (EntityBabySymbioteSlug slug : player.world.getEntitiesWithinAABB(EntityBabySymbioteSlug.class,
                 target.getEntityBoundingBox().grow(VenomConfig.hive.slugRange))) {
@@ -207,7 +207,7 @@ public final class TakeoverHandler {
 
     private static void tick(EntityPlayer player, Task task) {
         World world = player.world;
-        EntityCreature target = task.target;
+        EntityLiving target = task.target;
 
         if (!player.isEntityAlive()) {
             abort(player, task, null);
@@ -284,12 +284,13 @@ public final class TakeoverHandler {
 
     private static void complete(EntityPlayer player, Task task) {
         TASKS.remove(player.getUniqueID());
-        EntityCreature target = task.target;
+        EntityLiving target = task.target;
         long until = VenomConfig.hive.thrallDurationTicks == 0
                 ? 0L : player.world.getTotalWorldTime() + VenomConfig.hive.thrallDurationTicks;
         ThrallHelper.mark(target, player.getUniqueID(), until);
         target.getEntityData().setInteger(SLOTS_TAG, task.required);
         target.setAttackTarget(null);
+        target.setRevengeTarget(null);
         target.getNavigator().clearPath();
         target.removePotionEffect(MobEffects.SLOWNESS);
 

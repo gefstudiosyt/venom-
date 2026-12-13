@@ -11,7 +11,6 @@ import com.venommod.venom.entity.EntityBabySymbioteSlug;
 import com.venommod.venom.network.MessageSyncSymbiote;
 import com.venommod.venom.network.PacketHandler;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityCreature;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.passive.EntityTameable;
 import net.minecraft.entity.player.EntityPlayer;
@@ -155,8 +154,8 @@ public final class MindControlHandler {
     public static class ThrallEvents {
         @SubscribeEvent
         public static void update(LivingEvent.LivingUpdateEvent event) {
-            if (!(event.getEntityLiving() instanceof EntityCreature) || event.getEntityLiving().world.isRemote) return;
-            EntityCreature creature = (EntityCreature) event.getEntityLiving();
+            if (!(event.getEntityLiving() instanceof EntityLiving) || event.getEntityLiving().world.isRemote) return;
+            EntityLiving creature = (EntityLiving) event.getEntityLiving();
             if (!ThrallHelper.isThrall(creature)) return;
 
             UUID ownerId = ThrallHelper.owner(creature);

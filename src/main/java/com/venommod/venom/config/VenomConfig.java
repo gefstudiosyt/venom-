@@ -80,6 +80,8 @@ public class VenomConfig {
         @Config.RangeDouble(min=4,max=96) public double grappleRange = 32.0D;
     }
     public static class Hive {
+        @Config.Comment("Compatibility: controlled creatures (vanilla and modded bosses included) never hurt their owner or the owner's hive, even with explosions, projectiles and area effects.")
+        public boolean bossCompat = true;
         @Config.RangeInt(min=4,max=128) public int radius = 32;
         @Config.RangeInt(min=20,max=1200) public int glowTicks = 100;
         @Config.RangeInt(min=20,max=1200) public int alertIntervalTicks = 100;
