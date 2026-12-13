@@ -66,10 +66,10 @@ public class SymbioteManager {
             player.addExhaustion((float) drain);
         }
 
-        if (level >= 3 && player.ticksExisted % VenomConfig.bond.regenIntervalTicks == 0) {
+        if (level >= 3 && cap.isSuitActive() && player.ticksExisted % VenomConfig.bond.regenIntervalTicks == 0) {
             player.heal(1.0F);
         }
-        if (player.ticksExisted % 80 == 0) {
+        if (player.ticksExisted % 80 == 0 && cap.isSuitActive()) {
             if (level >= 2) player.addPotionEffect(new PotionEffect(MobEffects.NIGHT_VISION, 240, 0, true, false));
             if (level >= 4) player.addPotionEffect(new PotionEffect(MobEffects.STRENGTH, 100, 0, true, false));
             if (level >= 6) player.addPotionEffect(new PotionEffect(MobEffects.SPEED, 100, 0, true, false));

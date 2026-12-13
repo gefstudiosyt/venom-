@@ -60,6 +60,8 @@ public final class SymbiotePerks {
                 player.addPotionEffect(new PotionEffect(MobEffects.STRENGTH, 60,
                         VenomConfig.riot.strengthLevel, true, false));
             }
+        } else if (!suit) {
+            return; // type perks only work while the suit is on
         } else if (type == SymbioteType.AZURE) {
             player.addPotionEffect(new PotionEffect(MobEffects.WATER_BREATHING, 60, 0, true, false));
         } else if (type == SymbioteType.VERDANT) {
@@ -69,8 +71,8 @@ public final class SymbiotePerks {
             }
         } else if (type == SymbioteType.VOLT) {
             player.addPotionEffect(new PotionEffect(MobEffects.SPEED, 60, 0, true, false));
-            if (suit) player.addPotionEffect(new PotionEffect(MobEffects.HASTE, 60, 0, true, false));
-            if (suit && player.isInWater()) {
+            player.addPotionEffect(new PotionEffect(MobEffects.HASTE, 60, 0, true, false));
+            if (player.isInWater()) {
                 WeaknessHandler.forceRetract(player, "Water shorts out the symbiote!");
             }
         } else if (type == SymbioteType.PHANTOM) {
