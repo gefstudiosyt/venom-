@@ -23,7 +23,7 @@ public class ModelSymbioteSlugEvolved extends ModelSymbioteSlug {
         for (int i = 0; i < tendrilCount; i++) {
             boolean left = i % 2 == 0;
             ModelRenderer tendril = new ModelRenderer(this, 34, 16);
-            tendril.setRotationPoint(left ? -3.2F : 3.2F, 15.5F, -3.0F + (i / 2) * 3.0F);
+            tendril.setRotationPoint(left ? -4.6F : 4.6F, 15.5F, -3.0F + (i / 2) * 3.0F);
             tendril.addBox(-0.5F, -0.5F, 0.0F, 1, 1, 5 + level, 0.0F);
             tendrils[i] = tendril;
         }
@@ -32,8 +32,8 @@ public class ModelSymbioteSlugEvolved extends ModelSymbioteSlug {
         plates = new ModelRenderer[plateCount];
         for (int i = 0; i < plateCount; i++) {
             ModelRenderer plate = new ModelRenderer(this, 34, 16);
-            plate.setRotationPoint(0.0F, 12.4F - (level >= 4 ? 0.6F : 0.0F), -3.0F + i * 2.6F);
-            plate.addBox(-2.0F, -1.0F, 0.0F, 4, 1, 3, 0.0F);
+            plate.setRotationPoint(0.0F, TOP_Y + 0.2F - (level >= 4 ? 0.4F : 0.0F), -3.0F + i * 2.2F);
+            plate.addBox(-2.0F, -1.0F, 0.0F, 4, 1, 2, 0.0F);
             plates[i] = plate;
         }
 
@@ -41,7 +41,7 @@ public class ModelSymbioteSlugEvolved extends ModelSymbioteSlug {
         spikes = new ModelRenderer[spikeCount];
         for (int i = 0; i < spikeCount; i++) {
             ModelRenderer spike = new ModelRenderer(this, 34, 16);
-            spike.setRotationPoint(-1.5F + i * 1.5F, 14.0F, -6.0F);
+            spike.setRotationPoint(-1.5F + i * 1.5F, TOP_Y + 0.4F, -1.0F);
             spike.addBox(-0.5F, -3.0F - (i == 1 ? 1.0F : 0.0F), -0.5F, 1, 3, 1, 0.0F);
             spikes[i] = spike;
         }
@@ -58,10 +58,13 @@ public class ModelSymbioteSlugEvolved extends ModelSymbioteSlug {
             tendrils[i].rotateAngleX = -0.15F + (float) Math.cos(ageInTicks * 0.1F + i) * 0.12F;
             tendrils[i].render(scale);
         }
+        float lift = -wobble(ageInTicks, limbSwing, limbSwingAmount) * 0.7F;
         for (ModelRenderer plate : plates) {
+            plate.rotationPointY = TOP_Y + 0.2F - (level >= 4 ? 0.4F : 0.0F) + lift;
             plate.render(scale);
         }
         for (int i = 0; i < spikes.length; i++) {
+            spikes[i].rotationPointY = TOP_Y + 0.4F + lift;
             spikes[i].rotateAngleZ = (i - 1) * 0.25F;
             spikes[i].render(scale);
         }

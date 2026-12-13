@@ -4,79 +4,91 @@ import net.minecraft.client.model.ModelBase;
 import net.minecraft.client.model.ModelRenderer;
 import net.minecraft.entity.Entity;
 
-/** Low, tapered slug body with animated tail and sensory stalks. */
+/** Gelatinous blob: three stacked layers that wobble, a pair of glowing eyes and little drips. */
 public class ModelSymbioteSlug extends ModelBase {
-    private final ModelRenderer body;
-    private final ModelRenderer mantle;
-    private final ModelRenderer head;
-    private final ModelRenderer tail;
-    private final ModelRenderer leftStalk;
-    private final ModelRenderer rightStalk;
+    /** Y of the top surface of the blob while resting (model units). */
+    protected static final float TOP_Y = 10.0F;
+
+    private final ModelRenderer base;
+    private final ModelRenderer middle;
+    private final ModelRenderer top;
     private final ModelRenderer leftEye;
     private final ModelRenderer rightEye;
+    private final ModelRenderer[] drips = new ModelRenderer[3];
 
     public ModelSymbioteSlug() {
         textureWidth = 64;
         textureHeight = 32;
 
-        body = new ModelRenderer(this, 0, 0);
-        body.setRotationPoint(0.0F, 0.0F, 0.0F);
-        body.addBox(-3.5F, 14.0F, -5.0F, 7, 3, 10, 0.0F);
+        base = new ModelRenderer(this, 0, 0);
+        base.setRotationPoint(0.0F, 0.0F, 0.0F);
+        base.addBox(-5.0F, 14.0F, -5.0F, 10, 3, 10, 0.0F);
 
-        mantle = new ModelRenderer(this, 0, 17);
-        mantle.setRotationPoint(0.0F, 0.0F, 0.0F);
-        mantle.addBox(-3.0F, 12.5F, -2.0F, 6, 3, 5, 0.0F);
+        middle = new ModelRenderer(this, 0, 17);
+        middle.setRotationPoint(0.0F, 0.0F, 0.0F);
+        middle.addBox(-4.0F, 12.0F, -4.0F, 8, 2, 8, 0.0F);
 
-        head = new ModelRenderer(this, 38, 0);
-        head.setRotationPoint(0.0F, 0.0F, 0.0F);
-        head.addBox(-2.5F, 14.0F, -7.0F, 5, 2, 3, 0.0F);
-
-        tail = new ModelRenderer(this, 38, 10);
-        tail.setRotationPoint(0.0F, 16.0F, 4.0F);
-        tail.addBox(-1.5F, -0.5F, 0.0F, 3, 2, 3, 0.0F);
-
-        leftStalk = new ModelRenderer(this, 48, 0);
-        leftStalk.setRotationPoint(-1.45F, 14.0F, -6.5F);
-        leftStalk.addBox(-0.45F, -2.0F, -0.4F, 1, 2, 1, 0.0F);
-
-        rightStalk = new ModelRenderer(this, 48, 0);
-        rightStalk.setRotationPoint(1.45F, 14.0F, -6.5F);
-        rightStalk.addBox(-0.55F, -2.0F, -0.4F, 1, 2, 1, 0.0F);
+        top = new ModelRenderer(this, 38, 10);
+        top.setRotationPoint(0.0F, 0.0F, 0.0F);
+        top.addBox(-2.5F, TOP_Y, -2.5F, 5, 2, 5, 0.0F);
 
         leftEye = new ModelRenderer(this, 54, 0);
-        leftEye.setRotationPoint(-1.45F, 12.1F, -6.8F);
-        leftEye.addBox(-0.55F, -0.45F, -0.65F, 1, 1, 1, 0.0F);
+        leftEye.setRotationPoint(-1.6F, 12.2F, -4.0F);
+        leftEye.addBox(-0.5F, -0.5F, -0.7F, 1, 1, 1, 0.0F);
 
         rightEye = new ModelRenderer(this, 54, 0);
-        rightEye.setRotationPoint(1.45F, 12.1F, -6.8F);
-        rightEye.addBox(-0.45F, -0.45F, -0.65F, 1, 1, 1, 0.0F);
+        rightEye.setRotationPoint(1.6F, 12.2F, -4.0F);
+        rightEye.addBox(-0.5F, -0.5F, -0.7F, 1, 1, 1, 0.0F);
+
+        // drips hang off the lower rim and stretch and shrink out of phase
+        float[][] spots = {{-5.0F, 0.0F}, {5.0F, 1.5F}, {0.0F, 5.0F}};
+        for (int i = 0; i < drips.length; i++) {
+            ModelRenderer drip = new ModelRenderer(this, 48, 0);
+            drip.setRotationPoint(spots[i][0], 15.5F, spots[i][1]);
+            drip.addBox(-0.5F, 0.0F, -0.5F, 1, 1, 1, 0.0F);
+            drips[i] = drip;
+        }
+    }
+
+    /** Vertical wobble of the upper layers, roughly -1..1; shared with the evolved extras. */
+    protected static float wobble(float ageInTicks, float limbSwing, float limbSwingAmount) {
+        float idle = (float) Math.sin(ageInTicks * 0.12F) * 0.35F;
+        float move = (float) Math.sin(limbSwing * 0.9F) * Math.min(1.0F, limbSwingAmount * 2.0F);
+        return idle + move * 0.65F;
     }
 
     @Override
     public void render(Entity entity, float limbSwing, float limbSwingAmount, float ageInTicks,
                        float netHeadYaw, float headPitch, float scale) {
         setRotationAngles(limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, scale, entity);
-        body.render(scale);
-        mantle.render(scale);
-        head.render(scale);
-        tail.render(scale);
-        leftStalk.render(scale);
-        rightStalk.render(scale);
+        base.render(scale);
+        middle.render(scale);
+        top.render(scale);
         leftEye.render(scale);
         rightEye.render(scale);
+        for (ModelRenderer drip : drips) {
+            drip.render(scale);
+        }
     }
 
     @Override
     public void setRotationAngles(float limbSwing, float limbSwingAmount, float ageInTicks,
                                   float netHeadYaw, float headPitch, float scaleFactor, Entity entity) {
-        float motion = Math.min(1.0F, limbSwingAmount * 2.0F);
-        float wave = (float) Math.sin(limbSwing * 0.8F) * motion;
-        tail.rotateAngleY = wave * 0.28F;
-        mantle.rotateAngleY = wave * 0.08F;
-        head.rotateAngleY = netHeadYaw * 0.012F;
-        leftStalk.rotateAngleZ = (float) Math.sin(ageInTicks * 0.16F) * 0.08F;
-        rightStalk.rotateAngleZ = -(float) Math.sin(ageInTicks * 0.16F + 0.8F) * 0.08F;
-        leftEye.rotateAngleZ = leftStalk.rotateAngleZ;
-        rightEye.rotateAngleZ = rightStalk.rotateAngleZ;
+        float w = wobble(ageInTicks, limbSwing, limbSwingAmount);
+        // squash and stretch: upper layers rise when the blob stretches and sink when it squashes
+        middle.rotationPointY = -w * 0.3F;
+        top.rotationPointY = -w * 0.7F;
+        top.rotateAngleY = netHeadYaw * 0.01F;
+        float lean = (float) Math.sin(limbSwing * 0.9F) * Math.min(1.0F, limbSwingAmount * 2.0F) * 0.06F;
+        top.rotateAngleZ = lean;
+        middle.rotateAngleZ = lean * 0.5F;
+        float eyeY = 12.2F - w * 0.4F;
+        leftEye.rotationPointY = eyeY;
+        rightEye.rotationPointY = eyeY;
+        for (int i = 0; i < drips.length; i++) {
+            float s = (float) Math.sin(ageInTicks * 0.1F + i * 2.1F);
+            drips[i].rotationPointY = 15.5F + s * 0.25F;
+            drips[i].rotateAngleX = s * 0.2F;
+        }
     }
 }
