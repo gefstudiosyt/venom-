@@ -23,6 +23,7 @@ TYPES = {
     "verdant":    ("verdant_suit",  "verdant",   (6, 20, 12),   (16, 52, 28),   (120, 230, 70), (225, 255, 150), 255, 53),
     "volt":       ("volt_suit",     "volt",      (14, 14, 18),  (36, 36, 44),   (250, 214, 40), (255, 246, 170), 255, 67),
     "phantom":    ("phantom_suit",  "phantom",   (24, 8, 40),   (54, 20, 86),   (220, 90, 255), (252, 205, 255), 185, 79),
+    "royal":      ("royal_suit",    "royal",     (16, 6, 22),   (58, 14, 52),   (236, 188, 56),  (255, 238, 160), 255, 91),
 }
 
 REGIONS = {
@@ -109,7 +110,7 @@ def surface(x, y, seed):
     return h, edge, dome, cid
 
 
-def skin_atlas(base, mid, accent, glow, base_alpha, seed, entity=False):
+def skin_atlas(base, mid, accent, glow, base_alpha, seed, entity=False, kind=None):
     image = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
     px = image.load()
 
@@ -155,6 +156,11 @@ def skin_atlas(base, mid, accent, glow, base_alpha, seed, entity=False):
                 elif ridge > 0.93:
                     color = mix(color, accent, 0.40)
                 px[x, y] = color + (base_alpha,)
+
+    if kind is not None:
+        # Per-type original markings (surface pattern, face, chest emblem, back) from suit_designs.py.
+        from suit_designs import apply_design
+        return apply_design(kind, image, base, mid, accent, glow, seed, entity)
 
     # Limb bands: segmented armour-like rings on arms and legs (side faces only).
     for lname in LIMBS:
@@ -255,8 +261,9 @@ def projectile_atlas(kind):
 def main():
     save(Path("items/venom_logo.png"), make_logo())
     for key, (suit, entity, base, mid, accent, glow, alpha, seed) in TYPES.items():
-        save(Path("models/%s.png" % suit), skin_atlas(base, mid, accent, glow, alpha, seed))
-        entity_image = skin_atlas(base, mid, accent, glow, 255, seed, entity=True)
+        design = "anti" if key == "anti_venom" else key
+        save(Path("models/%s.png" % suit), skin_atlas(base, mid, accent, glow, alpha, seed, kind=design))
+        entity_image = skin_atlas(base, mid, accent, glow, 255, seed, entity=True, kind=design)
         save(Path("entity/%s.png" % entity), entity_image)
     save(Path("entity/tendril.png"), projectile_atlas("tendril"))
     save(Path("entity/spike.png"), projectile_atlas("spike"))
