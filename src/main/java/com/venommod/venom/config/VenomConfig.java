@@ -17,6 +17,8 @@ public class VenomConfig {
     public static Biomass biomass = new Biomass();
     public static Dialogue dialogue = new Dialogue();
     public static Royal royal = new Royal();
+    public static Special special = new Special();
+    public static Riot riot = new Riot();
 
     public static class Meteor {
         @Config.Comment("Enable natural meteor craters in the Overworld.") public boolean enabled = true;
@@ -32,6 +34,8 @@ public class VenomConfig {
         @Config.RangeInt(min=0,max=100) public int rareMutationChance = 10;
         @Config.Comment("Chance in 1000 that a released symbiote is the very rare Royal Symbiote.")
         @Config.RangeInt(min=0,max=1000) public int royalChancePermille = 5;
+        @Config.Comment("Percent chance a released symbiote is the Riot brute (checked after Royal, before the other types).")
+        @Config.RangeInt(min=0,max=100) public int riotChance = 3;
     }
     public static class Bond {
         @Config.RangeInt(min=20,max=1728000) public int ticksForPhase2 = 12000;
@@ -171,6 +175,56 @@ public class VenomConfig {
         @Config.RangeInt(min=0,max=100) public int devourHealPercent = 25;
         @Config.RangeInt(min=0,max=1000) public int devourBiomass = 10;
         @Config.RangeDouble(min=2,max=32) public double devourRange = 8.0D;
+    }
+    public static class Special {
+        @Config.Comment("Turn the selectable special abilities (keys Z = choose, X = use) on or off.")
+        public boolean enabled = true;
+        @Config.Comment("Order: Tendril Grab, Tendril Slam, Symbiote Shield, Symbiote Claws, Predator Sense, Camouflage, Devour, Hive Rush. Bond phase needed for each.")
+        public int[] unlockPhase = {4, 4, 3, 3, 3, 4, 6, 10};
+        @Config.Comment("Cooldown in ticks for each ability (same order, 20 ticks = 1 second).")
+        public int[] cooldownTicks = {100, 160, 400, 300, 600, 600, 300, 1200};
+        @Config.Comment("Biomass each ability costs (same order). 0 = free.")
+        public int[] biomassCost = {0, 5, 10, 8, 5, 10, 0, 20};
+        @Config.RangeDouble(min=2,max=48) public double grabRange = 14.0D;
+        @Config.RangeDouble(min=0.2,max=4) public double grabPull = 1.5D;
+        @Config.RangeDouble(min=0,max=100) public double grabDamage = 3.0D;
+        @Config.RangeDouble(min=2,max=32) public double slamRange = 10.0D;
+        @Config.RangeDouble(min=0,max=200) public double slamDamage = 14.0D;
+        @Config.Comment("Percent of the slam damage that bosses take (bosses are not lifted).")
+        @Config.RangeInt(min=0,max=100) public int slamBossPercent = 50;
+        @Config.RangeDouble(min=0,max=16) public double slamShockRadius = 3.5D;
+        @Config.RangeDouble(min=0,max=100) public double slamShockDamage = 5.0D;
+        @Config.RangeInt(min=20,max=2400) public int shieldTicks = 300;
+        @Config.Comment("Absorption level of the shield. Level 0 gives 4 extra health (2 hearts); each level adds 4 more, so 2 = 12.")
+        @Config.RangeInt(min=0,max=9) public int shieldAbsorptionLevel = 2;
+        @Config.RangeInt(min=20,max=2400) public int clawsTicks = 300;
+        @Config.RangeDouble(min=0,max=100) public double clawsBonusDamage = 4.0D;
+        @Config.Comment("Percent of the claw bonus damage you heal back.")
+        @Config.RangeInt(min=0,max=100) public int clawsLifestealPercent = 50;
+        @Config.RangeDouble(min=4,max=96) public double senseRange = 32.0D;
+        @Config.RangeInt(min=20,max=2400) public int senseTicks = 200;
+        @Config.RangeInt(min=20,max=2400) public int camouflageTicks = 400;
+        @Config.Comment("Attacking while camouflaged breaks the invisibility.")
+        public boolean camouflageBreaksOnAttack = true;
+        @Config.RangeDouble(min=1,max=8) public double devourRange = 4.0D;
+        @Config.Comment("A creature at or below this percent of its max health can be devoured outright.")
+        @Config.RangeInt(min=1,max=100) public int devourThresholdPercent = 35;
+        @Config.Comment("Damage dealt when the target is too healthy (or a boss) to be devoured outright.")
+        @Config.RangeDouble(min=0,max=100) public double devourWeakDamage = 8.0D;
+        @Config.RangeDouble(min=0,max=40) public double devourHeal = 8.0D;
+        @Config.RangeInt(min=0,max=1000) public int devourBiomass = 8;
+        @Config.RangeDouble(min=8,max=128) public double rushRange = 48.0D;
+        @Config.RangeInt(min=20,max=2400) public int rushTicks = 200;
+    }
+    public static class Riot {
+        @Config.Comment("Riot hosts (suit on, Phase 3+) get Resistance and Strength levels. 0 = Resistance I, -1 = none.")
+        @Config.RangeInt(min=-1,max=3) public int resistanceLevel = 0;
+        @Config.Comment("Strength level from Phase 6. -1 = none.")
+        @Config.RangeInt(min=-1,max=3) public int strengthLevel = 0;
+        @Config.Comment("Percent of knockback a Riot host ignores while suited (0-100).")
+        @Config.RangeInt(min=0,max=100) public int knockbackResistPercent = 100;
+        @Config.Comment("Extra melee damage a suited Riot host deals (Phase 3+).")
+        @Config.RangeDouble(min=0,max=50) public double meleeBonus = 2.0D;
     }
     @Mod.EventBusSubscriber(modid = Reference.MOD_ID)
     public static class Sync {

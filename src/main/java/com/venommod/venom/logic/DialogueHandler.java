@@ -117,6 +117,19 @@ public final class DialogueHandler {
                 default: return null;
             }
         }
+        if (type == SymbioteType.RIOT) {
+            switch (trigger) {
+                case HUNGRY: return new String[] {"Feed the engine. We run on meat.", "Eat. A hungry brute is a slow brute."};
+                case HOSTILE: return new String[] {"Company. Good. We were getting bored.", "Something wants a fight. We will give it one."};
+                case LOW_HEALTH: return new String[] {"Hurts? Good. We do not break.", "Stand up. We are not done."};
+                case DISCOVERY: return new String[] {"Rock from the sky. Hit it later.", "This place is cracked open like us."};
+                case PHASE_UP: return new String[] {"HARDER. FASTER. WE GROW.", "More weight behind every blow."};
+                case KILL_STRONG: return new String[] {"It did not even slow us.", "Another wall knocked down."};
+                case FIRE: return new String[] {"Fire cracks our plating! Move!", "Hot! Too hot! Get us out!"};
+                case SONIC: return new String[] {"The noise rattles our bones!", "Quiet! Our plates are shaking loose!"};
+                default: return null;
+            }
+        }
         if (type == SymbioteType.ANTI_VENOM) {
             switch (trigger) {
                 case HUNGRY: return new String[] {"You should eat. We will wait with you.", "Rest and eat. Strength comes from care."};

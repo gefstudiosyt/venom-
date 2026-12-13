@@ -26,3 +26,5 @@ item.venom.sonic_bell.name=Sonic Bell
 entity.venom.symbiote.name=Symbiote
 key.venom.fuse=Fuse Sluglings (Royal)
 key.venom.command=Hive Command (Royal)
+key.venom.ability_select=Choose Special Ability
+key.venom.ability_use=Use Special Ability

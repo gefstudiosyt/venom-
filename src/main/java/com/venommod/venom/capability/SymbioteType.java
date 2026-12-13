@@ -15,7 +15,9 @@ public enum SymbioteType {
     /** Stealthy: turns invisible while sneaking, but is twice as sensitive to loud sounds. */
     PHANTOM("phantom_suit", "phantom", "Phantom", 1.0F),
     /** The hive king: at Phase 10 it unlocks slug fusion, Royal commands and a bigger hive. */
-    ROYAL("royal_suit", "royal", "Royal", 1.0F);
+    ROYAL("royal_suit", "royal", "Royal", 1.0F),
+    /** The brute: armoured and hard to move, with a stronger fist, but a bit more sensitive to fire. */
+    RIOT("riot_suit", "riot", "Riot", 1.15F);
 
     private final String suitTexture;
     private final String entityTexture;
@@ -35,7 +37,9 @@ public enum SymbioteType {
     /** Multiplies the configured fire damage multiplier. */
     public float getFireFactor() { return fireFactor; }
     /** The four rare mutations that can crash with a meteor. */
-    public boolean isRareMutation() { return ordinal() >= AZURE.ordinal() && this != ROYAL; }
+    public boolean isRareMutation() {
+        return ordinal() >= AZURE.ordinal() && this != ROYAL && this != RIOT;
+    }
 
     public static SymbioteType fromName(String value) {
         if (value == null) return NONE;

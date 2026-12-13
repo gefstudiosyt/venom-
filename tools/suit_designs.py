@@ -13,6 +13,7 @@ identity on top of it: surface pattern, face, chest emblem and back marking.
   volt     circuit traces, chevron eyes, lightning bolt
   phantom  drifting wisps, tall slit eyes, broken ring
   royal    gold chevron filigree, crown brow, shield crest
+  riot     riveted armour plates with ember seams, wide visor, plate badge
 """
 import math
 import random
@@ -83,6 +84,17 @@ def pat_wisps(x, y, r):
     return 0.28 if int(round(yy)) % 7 == 0 else 0.0
 
 
+def pat_plates(x, y, r):
+    """Riot: riveted armour plates, staggered like brickwork with an ember seam between them."""
+    row = y // 5
+    off = 4 if row % 2 else 0
+    if y % 5 == 0 or (x + off) % 8 == 0:
+        return 0.2
+    if (x + off) % 8 in (2, 6) and y % 5 == 2:
+        return 0.14                                             # rivets
+    return 0.0
+
+
 def pat_chevrons(x, y, r):
     return 0.30 if (y + abs((x % 8) - 3.5)) % 8 < 0.9 else 0.0
 
@@ -141,6 +153,9 @@ FACES = {
                  mark=[(12, 8), (11, 9), (12, 10)], jaw=[(11, 14), (12, 15), (12, 13)]),
     "phantom": dict(eye=[(10, 10), (10, 11), (10, 12), (10, 13)],
                     mark=[(11, 8), (12, 8)], jaw=[]),
+    "riot": dict(eye=[(9, 11), (10, 11), (11, 11), (10, 12), (11, 12)],
+                 mark=[(11, 8), (12, 8), (11, 9), (12, 9)],
+                 jaw=[(9, 13), (9, 14), (14, 13), (14, 14), (10, 15), (13, 15)]),
     "royal": dict(eye=[(9, 11), (10, 11), (11, 11), (11, 10)],
                   mark=[(9, 8), (11, 8), (12, 8), (14, 8)] + [(x, 9) for x in range(8, 16)],
                   jaw=[(11, 14), (12, 14)]),
@@ -259,6 +274,16 @@ def chest_phantom(c, rng):
     c.many([(23, 29), (24, 30), (23, 31), (24, 28)], c.accent, 0.6)
 
 
+def chest_riot(c, rng):
+    """A riot-shield badge: clipped-corner plate outline with a glowing bar across it."""
+    edge = [(x, 21) for x in range(22, 26)] + [(x, 29) for x in range(22, 26)]
+    edge += [(21, y) for y in range(22, 29)] + [(26, y) for y in range(22, 29)]
+    c.many(edge, c.accent)
+    c.many([(22, 22), (25, 22), (22, 28), (25, 28)], mix(c.accent, (0, 0, 0), 0.35))
+    c.many([(x, 25) for x in range(22, 26)] + [(x, 26) for x in range(22, 26)], c.glow)
+    c.many([(23, 23), (24, 23), (23, 27), (24, 27)], c.accent, 0.8)
+
+
 def chest_royal(c, rng):
     gold = c.accent
     edge = [(x, 21) for x in range(21, 27)] + [(21, y) for y in range(21, 28)] + [(26, y) for y in range(21, 28)]
@@ -319,6 +344,17 @@ def back_dots(c, rng):
         c.tint(x, y, c.glow, 0.7)
 
 
+def back_plates(c, rng):
+    for y in range(21, 32, 3):
+        for x in range(33, 39):
+            c.tint(x, y, c.accent, 0.85)
+    for y in range(21, 32):
+        c.tint(35, y, c.accent, 0.5)
+        c.tint(36, y, c.accent, 0.5)
+    for (x, y) in ((34, 23), (37, 23), (34, 29), (37, 29)):
+        c.set(x, y, c.glow)
+
+
 def back_filigree(c, rng):
     for y in range(BACK[1], BACK[3] + 1):
         c.tint(35, y, c.accent, 0.8)
@@ -337,6 +373,7 @@ DESIGNS = {
     "volt":    dict(pattern=None,       lines="circuit",  chest=chest_volt,    back=back_rails),
     "phantom": dict(pattern=pat_wisps,  lines=None,       chest=chest_phantom, back=back_dots),
     "royal":   dict(pattern=pat_chevrons, lines=None,     chest=chest_royal,   back=back_filigree),
+    "riot":    dict(pattern=pat_plates, lines=None,       chest=chest_riot,    back=back_plates),
 }
 
 

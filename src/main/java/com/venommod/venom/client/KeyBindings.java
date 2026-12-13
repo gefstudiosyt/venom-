@@ -29,6 +29,10 @@ public class KeyBindings {
             new KeyBinding("key.venom.fuse", Keyboard.KEY_K, "key.categories.venom");
     public static final KeyBinding COMMAND =
             new KeyBinding("key.venom.command", Keyboard.KEY_Y, "key.categories.venom");
+    public static final KeyBinding ABILITY_SELECT =
+            new KeyBinding("key.venom.ability_select", Keyboard.KEY_Z, "key.categories.venom");
+    public static final KeyBinding ABILITY_USE =
+            new KeyBinding("key.venom.ability_use", Keyboard.KEY_X, "key.categories.venom");
     public static final KeyBinding CLIMB =
             new KeyBinding("key.venom.climb", Keyboard.KEY_LCONTROL, "key.categories.venom");
 
@@ -44,6 +48,8 @@ public class KeyBindings {
         ClientRegistry.registerKeyBinding(GRAPPLE);
         ClientRegistry.registerKeyBinding(FUSE);
         ClientRegistry.registerKeyBinding(COMMAND);
+        ClientRegistry.registerKeyBinding(ABILITY_SELECT);
+        ClientRegistry.registerKeyBinding(ABILITY_USE);
     }
 
     @SubscribeEvent
@@ -58,6 +64,8 @@ public class KeyBindings {
         if (GRAPPLE.isPressed()) send(7);
         if (FUSE.isPressed()) send(8);
         if (COMMAND.isPressed()) send(9);
+        if (ABILITY_SELECT.isPressed()) send(10);
+        if (ABILITY_USE.isPressed()) send(11);
     }
 
     private void send(int action) {

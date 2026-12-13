@@ -50,6 +50,9 @@ public class EntityBabySymbioteSlug extends EntityCreature {
             new TextComponentString("Royal Slug"), BossInfo.Color.PURPLE, BossInfo.Overlay.PROGRESS);
     /** World time when the Royal Devour is ready again (not saved). */
     public long devourReadyAt;
+    /** Set by Hive Rush: the slug goes for this target until the given world time (not saved). */
+    public EntityLivingBase rushTarget;
+    public long rushUntil;
 
     public EntityBabySymbioteSlug(World world) {
         super(world);
@@ -175,6 +178,14 @@ public class EntityBabySymbioteSlug extends EntityCreature {
         }
         if (getLevel() >= 4 && ticksExisted % 20 == 0 && owner instanceof EntityPlayerMP) {
             bossInfo.addPlayer((EntityPlayerMP) owner);
+        }
+
+        if (rushTarget != null) {
+            if (rushTarget.isEntityAlive() && world.getTotalWorldTime() < rushUntil && getMode() != MODE_RETURN) {
+                setAttackTarget(rushTarget);
+                return;
+            }
+            rushTarget = null;
         }
 
         int mode = getMode();

@@ -49,6 +49,8 @@ public final class AbilityHandler {
             case 7: grapple(player); break;
             case 8: RoyalFusionHandler.fuse(player, player.isSneaking()); break;
             case 9: RoyalFusionHandler.cycleCommand(player); break;
+            case 10: SpecialAbilities.cycle(player); break;
+            case 11: SpecialAbilities.use(player); break;
             default: break;
         }
     }
