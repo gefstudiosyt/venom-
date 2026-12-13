@@ -17,12 +17,14 @@ public final class ModItems {
     public static final Item TENDRIL_INJECTOR = new ItemTendrilInjector().setRegistryName(Reference.MOD_ID,"tendril_injector").setTranslationKey("venom.tendril_injector").setCreativeTab(CreativeTabVenom.INSTANCE);
     public static final Item ANTI_VENOM_SERUM = new ItemAntiVenomSerum().setRegistryName(Reference.MOD_ID,"anti_venom_serum").setTranslationKey("venom.anti_venom_serum").setCreativeTab(CreativeTabVenom.INSTANCE);
     public static final Item SONIC_BELL = new ItemSonicBell().setRegistryName(Reference.MOD_ID,"sonic_bell").setTranslationKey("venom.sonic_bell").setCreativeTab(CreativeTabVenom.INSTANCE);
+    public static final Item BIOMASS_CLUMP = new ItemBiomassClump().setRegistryName(Reference.MOD_ID,"biomass_clump").setTranslationKey("venom.biomass_clump").setCreativeTab(CreativeTabVenom.INSTANCE);
+    public static final Item ANCIENT_HEART = new ItemAncientHeart().setRegistryName(Reference.MOD_ID,"ancient_heart").setTranslationKey("venom.ancient_heart").setCreativeTab(CreativeTabVenom.INSTANCE);
     private ModItems() {}
-    @SubscribeEvent public static void register(RegistryEvent.Register<Item> event) { event.getRegistry().registerAll(VENOM_LOGO, EMPTY_VIAL, SYMBIOTE_VIAL, TENDRIL_INJECTOR, ANTI_VENOM_SERUM, SONIC_BELL); }
+    @SubscribeEvent public static void register(RegistryEvent.Register<Item> event) { event.getRegistry().registerAll(VENOM_LOGO, EMPTY_VIAL, SYMBIOTE_VIAL, TENDRIL_INJECTOR, ANTI_VENOM_SERUM, SONIC_BELL, BIOMASS_CLUMP, ANCIENT_HEART); }
     @Mod.EventBusSubscriber(modid=Reference.MOD_ID, value=Side.CLIENT)
     public static class Models {
         @SubscribeEvent public static void registerModels(ModelRegistryEvent event) {
-            register(VENOM_LOGO); register(EMPTY_VIAL); register(SYMBIOTE_VIAL); register(TENDRIL_INJECTOR); register(ANTI_VENOM_SERUM); register(SONIC_BELL);
+            register(VENOM_LOGO); register(EMPTY_VIAL); register(SYMBIOTE_VIAL); register(TENDRIL_INJECTOR); register(ANTI_VENOM_SERUM); register(SONIC_BELL); register(BIOMASS_CLUMP); register(ANCIENT_HEART);
         }
         private static void register(Item item) { ModelLoader.setCustomModelResourceLocation(item, 0, new ModelResourceLocation(item.getRegistryName(), "inventory")); }
     }

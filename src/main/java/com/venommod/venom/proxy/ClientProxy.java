@@ -37,6 +37,12 @@ public class ClientProxy extends CommonProxy {
         RenderingRegistry.registerEntityRenderingHandler(EntitySymbioteSpike.class, RenderSpike::new);
         RenderingRegistry.registerEntityRenderingHandler(EntitySymbioteSlug.class, RenderSymbioteSlug::new);
         RenderingRegistry.registerEntityRenderingHandler(EntityBabySymbioteSlug.class, RenderBabySymbioteSlug::new);
+        RenderingRegistry.registerEntityRenderingHandler(
+                com.venommod.venom.entity.EntitySymbioteSpawn.class,
+                com.venommod.venom.client.render.RenderSymbioteSpawn::new);
+        RenderingRegistry.registerEntityRenderingHandler(
+                com.venommod.venom.entity.EntityAncientSymbiote.class,
+                com.venommod.venom.client.render.RenderAncientSymbiote::new);
     }
     @Override public void init(FMLInitializationEvent event) {
         super.init(event);

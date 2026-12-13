@@ -30,7 +30,7 @@ public class CreativeTabVenom extends CreativeTabs {
     @Override
     public void displayAllRelevantItems(NonNullList<ItemStack> list) {
         super.displayAllRelevantItems(list);
-        String[] eggs = {"symbiote", "symbiote_slug"};
+        String[] eggs = {"symbiote", "symbiote_slug", "symbiote_spawn", "ancient_symbiote"};
         for (String name : eggs) {
             ItemStack egg = new ItemStack(Items.SPAWN_EGG);
             ItemMonsterPlacer.applyEntityIdToItemStack(egg, new ResourceLocation(Reference.MOD_ID, name));

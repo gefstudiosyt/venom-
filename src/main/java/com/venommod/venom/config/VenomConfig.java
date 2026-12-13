@@ -19,6 +19,8 @@ public class VenomConfig {
     public static Royal royal = new Royal();
     public static Special special = new Special();
     public static Riot riot = new Riot();
+    public static Nest nest = new Nest();
+    public static Boss boss = new Boss();
 
     public static class Meteor {
         @Config.Comment("Enable natural meteor craters in the Overworld.") public boolean enabled = true;
@@ -36,6 +38,8 @@ public class VenomConfig {
         @Config.RangeInt(min=0,max=1000) public int royalChancePermille = 5;
         @Config.Comment("Percent chance a released symbiote is the Riot brute (checked after Royal, before the other types).")
         @Config.RangeInt(min=0,max=100) public int riotChance = 3;
+        @Config.Comment("Percent chance that a new meteor's core is a CRACKED core. A cracked core holds no symbiote: it wakes the Ancient Symbiote instead. 0 = never, 100 = every meteor.")
+        @Config.RangeInt(min=0,max=100) public int crackedCoreChancePercent = 10;
     }
     public static class Bond {
         @Config.RangeInt(min=20,max=1728000) public int ticksForPhase2 = 12000;
@@ -215,6 +219,71 @@ public class VenomConfig {
         @Config.RangeInt(min=0,max=1000) public int devourBiomass = 8;
         @Config.RangeDouble(min=8,max=128) public double rushRange = 48.0D;
         @Config.RangeInt(min=20,max=2400) public int rushTicks = 200;
+    }
+    public static class Nest {
+        @Config.Comment("Generate symbiote nests under meteor craters.")
+        public boolean enabled = true;
+        @Config.Comment("Percent chance that a meteor crater has a nest beneath it.")
+        @Config.RangeInt(min=0,max=100) public int chancePercent = 30;
+        @Config.Comment("Radius of the nest chamber in blocks.")
+        @Config.RangeInt(min=3,max=8) public int radius = 5;
+        @Config.Comment("How far below the crater the nest chamber is centred.")
+        @Config.RangeInt(min=4,max=40) public int depth = 9;
+        @Config.Comment("Place a spawner that keeps producing small hostile symbiote spawn.")
+        public boolean spawner = true;
+        @Config.RangeInt(min=0,max=6) public int chests = 2;
+        @Config.Comment("Wild symbiote slugs placed around each new crater.")
+        @Config.RangeInt(min=0,max=8) public int craterSlugs = 2;
+        @Config.Comment("Biomass one Biomass Clump gives when used.")
+        @Config.RangeInt(min=1,max=1000) public int clumpBiomass = 15;
+    }
+    public static class Boss {
+        @Config.Comment("Boss evolution: biomass the boss needs in total to reach phases 1 to 5 (the first entry should stay 0).")
+        public int[] phaseBiomass = {0, 80, 220, 450, 800};
+        @Config.Comment("Percent of the base health the boss has in phases 1 to 5.")
+        public int[] phaseHealthPercent = {100, 125, 160, 210, 280};
+        @Config.Comment("Percent of its base melee, lash and spine damage in phases 1 to 5.")
+        public int[] phaseDamagePercent = {100, 115, 135, 160, 200};
+        @Config.Comment("Biomass the boss gathers by itself per minute while its chunks are loaded.")
+        @Config.RangeInt(min=0,max=1000) public int passiveBiomassPerMinute = 6;
+        @Config.Comment("Percent of a dead creature's max health the boss absorbs when it dies within 32 blocks of it (players count triple).")
+        @Config.RangeInt(min=0,max=1000) public int feedPercent = 50;
+        @Config.Comment("Biomass gained each time the boss hits a player.")
+        @Config.RangeInt(min=0,max=1000) public int feedPerPlayerHit = 6;
+        @Config.Comment("In phase 5 the boss reveals where it is. 0 = never, 1 = players within 256 blocks, 2 = every player on the server.")
+        @Config.RangeInt(min=0,max=2) public int coordinatesMode = 2;
+        @Config.Comment("Ticks between coordinate announcements while it is in phase 5.")
+        @Config.RangeInt(min=200,max=240000) public int coordinateIntervalTicks = 12000;
+        @Config.Comment("A cracked core wakes the boss when a survival player comes this close (0 = only when the core is broken).")
+        @Config.RangeInt(min=0,max=64) public int awakenRange = 10;
+        @Config.Comment("No new boss wakes while this many are alive in loaded chunks.")
+        @Config.RangeInt(min=1,max=16) public int maxAlive = 2;
+        @Config.RangeDouble(min=20,max=5000) public double health = 300.0D;
+        @Config.Comment("Scales the boss's health and every attack it makes. 100 = normal, 150 = harder, 50 = easier.")
+        @Config.RangeInt(min=25,max=400) public int difficultyPercent = 100;
+        @Config.RangeDouble(min=1,max=100) public double meleeDamage = 8.0D;
+        @Config.Comment("Ticks between tendril lashes (stage 1; later stages are faster).")
+        @Config.RangeInt(min=40,max=1200) public int lashIntervalTicks = 140;
+        @Config.RangeDouble(min=3,max=24) public double lashRange = 9.0D;
+        @Config.RangeDouble(min=1,max=100) public double lashDamage = 7.0D;
+        @Config.Comment("Ticks between summons of small symbiote spawn (stages 2 and 3).")
+        @Config.RangeInt(min=60,max=2400) public int summonIntervalTicks = 400;
+        @Config.RangeInt(min=1,max=16) public int maxSummons = 6;
+        @Config.Comment("Damage of the stage-3 spine shot. Hiding behind a block avoids it.")
+        @Config.RangeDouble(min=1,max=100) public double spineDamage = 6.0D;
+        @Config.Comment("Once per fight, below half health, the boss channels a regeneration.")
+        public boolean regenerates = true;
+        @Config.RangeInt(min=20,max=600) public int regenTicks = 120;
+        @Config.Comment("Percent of its max health it heals if the regeneration is not interrupted.")
+        @Config.RangeInt(min=1,max=100) public int regenPercent = 12;
+        @Config.Comment("Taking this percent of its max health in damage while regenerating breaks it and staggers the boss.")
+        @Config.RangeInt(min=1,max=50) public int regenBreakPercent = 6;
+        @Config.Comment("No single hit can take more than this percent of the boss's max health.")
+        @Config.RangeInt(min=1,max=100) public int maxHitPercent = 15;
+        @Config.RangeDouble(min=1,max=10) public double fireMultiplier = 1.5D;
+        @Config.Comment("Bond ticks the Heart of the Ancient adds when used (24000 = one day).")
+        @Config.RangeInt(min=0,max=1728000) public int rewardBondTicks = 24000;
+        @Config.RangeInt(min=0,max=1000) public int rewardBiomass = 100;
     }
     public static class Riot {
         @Config.Comment("Riot hosts (suit on, Phase 3+) get Resistance and Strength levels. 0 = Resistance I, -1 = none.")

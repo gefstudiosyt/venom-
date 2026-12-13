@@ -19,6 +19,8 @@ import math
 import random
 
 FACE = (8, 8, 15, 15)
+OUTER_REGIONS = [(32, 0, 63, 15), (0, 32, 15, 47), (16, 32, 39, 47), (40, 32, 55, 47),
+                 (0, 48, 15, 63), (48, 48, 63, 63)]
 CHEST = (20, 20, 27, 31)
 BACK = (32, 20, 39, 31)
 BASE_REGIONS = {
@@ -153,6 +155,9 @@ FACES = {
                  mark=[(12, 8), (11, 9), (12, 10)], jaw=[(11, 14), (12, 15), (12, 13)]),
     "phantom": dict(eye=[(10, 10), (10, 11), (10, 12), (10, 13)],
                     mark=[(11, 8), (12, 8)], jaw=[]),
+    "ancient": dict(eye=[(9, 10), (10, 11), (10, 12), (9, 13)],
+                    mark=[(10, 8), (11, 8), (12, 8), (11, 9), (12, 9)],
+                    jaw=[(9, 14), (10, 15), (13, 15), (14, 14), (11, 13), (12, 13)]),
     "riot": dict(eye=[(9, 11), (10, 11), (11, 11), (10, 12), (11, 12)],
                  mark=[(11, 8), (12, 8), (11, 9), (12, 9)],
                  jaw=[(9, 13), (9, 14), (14, 13), (14, 14), (10, 15), (13, 15)]),
@@ -274,6 +279,16 @@ def chest_phantom(c, rng):
     c.many([(23, 29), (24, 30), (23, 31), (24, 28)], c.accent, 0.6)
 
 
+def chest_ancient(c, rng):
+    """An exposed ribcage: a spine with curved ribs and a dim glow where the heart would be."""
+    c.many([(23, y) for y in range(21, 31)] + [(24, y) for y in range(21, 31)], c.accent, 0.9)
+    for i, y in enumerate((22, 24, 26, 28)):
+        reach = 3 - (1 if i == 3 else 0)
+        c.many([(23 - k, y + (1 if k == reach else 0)) for k in range(1, reach + 1)], c.accent)
+        c.many([(24 + k, y + (1 if k == reach else 0)) for k in range(1, reach + 1)], c.accent)
+    c.many([(23, 25), (24, 25), (23, 26), (24, 26)], c.glow)
+
+
 def chest_riot(c, rng):
     """A riot-shield badge: clipped-corner plate outline with a glowing bar across it."""
     edge = [(x, 21) for x in range(22, 26)] + [(x, 29) for x in range(22, 26)]
@@ -374,6 +389,7 @@ DESIGNS = {
     "phantom": dict(pattern=pat_wisps,  lines=None,       chest=chest_phantom, back=back_dots),
     "royal":   dict(pattern=pat_chevrons, lines=None,     chest=chest_royal,   back=back_filigree),
     "riot":    dict(pattern=pat_plates, lines=None,       chest=chest_riot,    back=back_plates),
+    "ancient": dict(pattern=pat_scales, lines="vine",     chest=chest_ancient, back=back_stem),
 }
 
 
@@ -382,6 +398,25 @@ def apply_design(kind, image, base, mid, accent, glow, seed, entity=False):
     c = Canvas(px, base, accent, glow)
     rng = random.Random(seed * 7919 + (1 if entity else 0))
     design = DESIGNS[kind]
+
+    # Calmer look: flatten the base noise toward the suit's average tone, thin out the raised
+    # outer-layer plates, and scatter a few small glowing specks so the markings stand out.
+    average = mix(base, mid, 0.4)
+    for rect in BASE_REGIONS.values():
+        for y in range(rect[1], rect[3] + 1):
+            for x in range(rect[0], rect[2] + 1):
+                c.tint(x, y, average, 0.45)
+    for rect in OUTER_REGIONS:
+        for y in range(rect[1], rect[3] + 1):
+            for x in range(rect[0], rect[2] + 1):
+                if px[x, y][3] > 0 and rng.random() < 0.6:
+                    px[x, y] = (0, 0, 0, 0)
+    for rect in BASE_REGIONS.values():
+        for y in range(rect[1], rect[3] + 1):
+            for x in range(rect[0], rect[2] + 1):
+                if rng.random() < 0.025:
+                    c.tint(x, y, glow if rng.random() < 0.3 else accent, 0.9)
+
     keep = [c.snapshot(FACE), c.snapshot(CHEST), c.snapshot(BACK)]
 
     for name, rect in BASE_REGIONS.items():

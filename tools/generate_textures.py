@@ -259,6 +259,56 @@ def projectile_atlas(kind):
     return image
 
 
+def make_nest_items():
+    """16x16 icons: Biomass Clump (a glossy dark lump with teal veins) and Heart of the Ancient."""
+    import random
+    rng = random.Random(5)
+    clump = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    cp = clump.load()
+    for y in range(16):
+        for x in range(16):
+            d = math.hypot((x - 7.5) / 6.2, (y - 8.5) / 5.2) + rng.uniform(-0.12, 0.12)
+            if d < 1.0:
+                shade = 1.0 - d * 0.55 - (0.0 if (x + y) % 5 else 0.08)
+                cp[x, y] = (int(22 + 44 * shade), int(16 + 28 * shade), int(30 + 56 * shade), 255)
+    for (x, y) in [(5, 7), (6, 8), (7, 8), (8, 9), (9, 9), (10, 10), (7, 5), (8, 6), (9, 6), (6, 11), (7, 11), (8, 12)]:
+        if cp[x, y][3]:
+            cp[x, y] = (70, 230, 200, 255)
+    for (x, y) in [(5, 6), (6, 5)]:
+        if cp[x, y][3]:
+            cp[x, y] = (160, 150, 190, 255)                     # specular highlight
+    save(Path("items/biomass_clump.png"), clump)
+
+    rows = ["................",
+            "................",
+            "..xxxx....xxxx..",
+            ".xxxxxx..xxxxxx.",
+            ".xxxxxxxxxxxxxx.",
+            ".xxxxxxxxxxxxxx.",
+            ".xxxxxxxxxxxxxx.",
+            "..xxxxxxxxxxxx..",
+            "...xxxxxxxxxx...",
+            "....xxxxxxxx....",
+            ".....xxxxxx.....",
+            "......xxxx......",
+            ".......xx.......",
+            "................",
+            "................",
+            "................"]
+    heart = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    hp = heart.load()
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch == "x":
+                shade = 1.0 - (x + y) / 40.0
+                hp[x, y] = (int(70 + 80 * shade), int(10 + 14 * shade), int(36 + 34 * shade), 255)
+    for (x, y) in [(3, 3), (4, 3), (3, 4), (10, 3), (11, 4)]:
+        hp[x, y] = (255, 190, 200, 255)                         # highlight
+    for (x, y) in [(7, 4), (7, 5), (8, 6), (8, 7), (7, 8), (7, 9), (8, 10), (4, 6), (5, 7), (11, 6), (10, 7)]:
+        hp[x, y] = (214, 200, 160, 255)                         # bone-white veins
+    save(Path("items/ancient_heart.png"), heart)
+
+
 def main():
     save(Path("items/venom_logo.png"), make_logo())
     for key, (suit, entity, base, mid, accent, glow, alpha, seed) in TYPES.items():
@@ -266,6 +316,10 @@ def main():
         save(Path("models/%s.png" % suit), skin_atlas(base, mid, accent, glow, alpha, seed, kind=design))
         entity_image = skin_atlas(base, mid, accent, glow, 255, seed, entity=True, kind=design)
         save(Path("entity/%s.png" % entity), entity_image)
+    # The Ancient Symbiote boss: black-violet with bone-white veins and a pale glow (entity skin only).
+    save(Path("entity/ancient.png"), skin_atlas((8, 6, 12), (34, 22, 46), (118, 100, 150), (255, 244, 200),
+                                                255, 211, entity=True, kind="ancient"))
+    make_nest_items()
     save(Path("entity/tendril.png"), projectile_atlas("tendril"))
     save(Path("entity/spike.png"), projectile_atlas("spike"))
     print("Generated %d suit skins, %d entity skins, the logo and both projectile atlases." % (len(TYPES), len(TYPES)))
