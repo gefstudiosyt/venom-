@@ -4,20 +4,20 @@ package com.venommod.venom.capability;
 public enum SymbioteType {
     NONE("none", "none", "None", 1.0F),
     VENOM("symbiote_suit", "symbiote", "Venom", 1.0F),
-    CARNAGE("carnage_suit", "carnage", "Carnage", 1.0F),
+    CARNAGE("carnage_suit", "carnage", "Carnage Venom", 1.0F),
     ANTI_VENOM("antivenom_suit", "antivenom", "Anti-Venom", 1.0F),
     /** Cold, water-bound: breathes underwater and resists fire better. */
-    AZURE("azure_suit", "azure", "Azure", 0.7F),
+    AZURE("azure_suit", "azure", "Azure Venom", 0.7F),
     /** Photosynthetic: regenerates under open sky by day, burns much worse. */
-    VERDANT("verdant_suit", "verdant", "Verdant", 1.4F),
+    VERDANT("verdant_suit", "verdant", "Verdant Venom", 1.4F),
     /** Electric: faster and hastier, but water shorts the suit out. */
-    VOLT("volt_suit", "volt", "Volt", 1.0F),
+    VOLT("volt_suit", "volt", "Volt Venom", 1.0F),
     /** Stealthy: turns invisible while sneaking, but is twice as sensitive to loud sounds. */
-    PHANTOM("phantom_suit", "phantom", "Phantom", 1.0F),
+    PHANTOM("phantom_suit", "phantom", "Phantom Venom", 1.0F),
     /** The hive king: at Phase 10 it unlocks slug fusion, Royal commands and a bigger hive. */
-    ROYAL("royal_suit", "royal", "Royal", 1.0F),
+    ROYAL("royal_suit", "royal", "Royal Venom", 1.0F),
     /** The brute: armoured and hard to move, with a stronger fist, but a bit more sensitive to fire. */
-    RIOT("riot_suit", "riot", "Riot", 1.15F);
+    RIOT("riot_suit", "riot", "Riot Venom", 1.15F);
 
     private final String suitTexture;
     private final String entityTexture;

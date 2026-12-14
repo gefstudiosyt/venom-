@@ -91,6 +91,7 @@ public final class DialogueHandler {
 
     /** Carnage and Anti-Venom speak in their own voices. */
     private static String[] typed(SymbioteType type, Trigger trigger) {
+        if (VenomConfig.dialogue.venomVoiceForAll) return null; // every symbiote speaks with Venom's voice
         if (type == SymbioteType.CARNAGE) {
             switch (trigger) {
                 case HUNGRY: return new String[] {"HUNGRY! FEED US!", "We want to taste something. Now."};

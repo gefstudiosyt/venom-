@@ -312,7 +312,7 @@ def make_nest_items():
 def main():
     save(Path("items/venom_logo.png"), make_logo())
     for key, (suit, entity, base, mid, accent, glow, alpha, seed) in TYPES.items():
-        design = "anti" if key == "anti_venom" else key
+        design = "venom"   # every type wears the Venom suit design in its own colours
         save(Path("models/%s.png" % suit), skin_atlas(base, mid, accent, glow, alpha, seed, kind=design))
         entity_image = skin_atlas(base, mid, accent, glow, 255, seed, entity=True, kind=design)
         save(Path("entity/%s.png" % entity), entity_image)

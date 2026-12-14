@@ -135,6 +135,8 @@ public class VenomConfig {
     }
     public static class Dialogue {
         public boolean enabled = true;
+        @Config.Comment("Every symbiote type speaks with Venom's voice lines. Turn off to give Carnage, Anti-Venom, Royal and Riot their own voices.")
+        public boolean venomVoiceForAll = true;
         @Config.Comment("Minimum ticks between any two spoken lines (20 ticks = 1 second).")
         @Config.RangeInt(min=0,max=72000) public int cooldownTicks = 900;
         @Config.Comment("Minimum ticks before the same kind of line can repeat.")
