@@ -37,6 +37,13 @@ public class SymbioteManager {
         player.world.playSound(null, player.posX, player.posY, player.posZ,
                 ModSounds.SYMBIOTE_BOND, SoundCategory.PLAYERS, 1.0F, 1.0F);
         player.sendStatusMessage(new TextComponentString("The symbiote bonds with you."), true);
+        if (player.world instanceof net.minecraft.world.WorldServer) {
+            net.minecraft.world.WorldServer ws = (net.minecraft.world.WorldServer) player.world;
+            ws.spawnParticle(net.minecraft.util.EnumParticleTypes.SMOKE_LARGE, player.posX, player.posY + 1.0D,
+                    player.posZ, 40, 0.5D, 0.7D, 0.5D, 0.04D);
+            ws.spawnParticle(net.minecraft.util.EnumParticleTypes.SPELL_WITCH, player.posX, player.posY + 1.0D,
+                    player.posZ, 30, 0.4D, 0.7D, 0.4D, 0.1D);
+        }
         return true;
     }
 
