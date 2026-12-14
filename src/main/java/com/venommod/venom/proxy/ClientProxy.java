@@ -49,6 +49,11 @@ public class ClientProxy extends CommonProxy {
         KeyBindings.register();
         FMLCommonHandler.instance().bus().register(new KeyBindings());
         MinecraftForge.EVENT_BUS.register(new ClientEventHandler());
+        // Vials: the liquid layer (tint index 1) takes the colour of the stored symbiote type.
+        Minecraft.getMinecraft().getItemColors().registerItemColorHandler(
+                (stack, tintIndex) -> tintIndex == 1
+                        ? com.venommod.venom.item.ItemSymbioteVial.getType(stack).getTint() : 0xFFFFFF,
+                com.venommod.venom.init.ModItems.SYMBIOTE_VIAL);
 
         // Register on both player renderers. The "slim" renderer uses Alex's
         // narrower arm geometry; "default" uses Steve's regular arm width.

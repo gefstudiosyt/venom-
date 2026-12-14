@@ -38,6 +38,12 @@ public class VenomConfig {
         @Config.RangeInt(min=0,max=1000) public int royalChancePermille = 5;
         @Config.Comment("Percent chance a released symbiote is the Riot brute (checked after Royal, before the other types).")
         @Config.RangeInt(min=0,max=100) public int riotChance = 3;
+        @Config.Comment("Percent chance that a released symbiote is an Ember Venom (fire-proof, hates water).")
+        @Config.RangeInt(min=0,max=100) public int emberChance = 3;
+        @Config.Comment("Percent chance that a released symbiote is a Quarry Venom (digs fast, sees underground).")
+        @Config.RangeInt(min=0,max=100) public int quarryChance = 3;
+        @Config.Comment("Percent chance that a released symbiote is an Eclipse Venom (strong at night, weak in sunlight).")
+        @Config.RangeInt(min=0,max=100) public int eclipseChance = 3;
         @Config.Comment("Percent chance that a new meteor's core is a CRACKED core. A cracked core holds no symbiote: it wakes the Ancient Symbiote instead. 0 = never, 100 = every meteor.")
         @Config.RangeInt(min=0,max=100) public int crackedCoreChancePercent = 10;
     }

@@ -75,6 +75,28 @@ public final class SymbiotePerks {
             if (player.isInWater()) {
                 WeaknessHandler.forceRetract(player, "Water shorts out the symbiote!");
             }
+        } else if (type == SymbioteType.EMBER) {
+            player.addPotionEffect(new PotionEffect(MobEffects.FIRE_RESISTANCE, 60, 0, true, false));
+            if (player.isInWater()) {
+                player.addPotionEffect(new PotionEffect(MobEffects.SLOWNESS, 60, 1, true, false));
+                player.addPotionEffect(new PotionEffect(MobEffects.WEAKNESS, 60, 0, true, false));
+            }
+        } else if (type == SymbioteType.QUARRY) {
+            BlockPos at = new BlockPos(player.posX, player.posY + 1.0D, player.posZ);
+            if (player.posY < 56.0D && !player.world.canSeeSky(at)) {
+                player.addPotionEffect(new PotionEffect(MobEffects.HASTE, 60, 1, true, false));
+                player.addPotionEffect(new PotionEffect(MobEffects.NIGHT_VISION, 260, 0, true, false));
+            }
+        } else if (type == SymbioteType.ECLIPSE) {
+            BlockPos at = new BlockPos(player.posX, player.posY + 1.0D, player.posZ);
+            if (player.world.provider.getDimension() == 0) {
+                if (!player.world.isDaytime()) {
+                    player.addPotionEffect(new PotionEffect(MobEffects.STRENGTH, 60, 0, true, false));
+                    player.addPotionEffect(new PotionEffect(MobEffects.SPEED, 60, 0, true, false));
+                } else if (player.world.canSeeSky(at)) {
+                    player.addPotionEffect(new PotionEffect(MobEffects.WEAKNESS, 60, 0, true, false));
+                }
+            }
         } else if (type == SymbioteType.PHANTOM) {
             if (suit && player.isSneaking() && cap.getPhase().ordinal() >= 3) {
                 player.addPotionEffect(new PotionEffect(MobEffects.INVISIBILITY, 40, 0, true, false));
