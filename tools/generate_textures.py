@@ -319,6 +319,14 @@ def main():
         save(Path("models/%s.png" % suit), skin_atlas(base, mid, accent, glow, alpha, seed, kind=design))
         entity_image = skin_atlas(base, mid, accent, glow, 255, seed, entity=True, kind=design)
         save(Path("entity/%s.png" % entity), entity_image)
+    # Classic set: every type keeps its own surface pattern (selected with the "classicSkins" config option).
+    import suit_designs
+    for key, (suit, entity, base, mid, accent, glow, alpha, seed) in TYPES.items():
+        design = "anti" if key == "anti_venom" else key
+        if design not in suit_designs.DESIGNS:
+            design = "venom"
+        save(Path("models/classic/%s.png" % suit), skin_atlas(base, mid, accent, glow, alpha, seed, kind=design))
+        save(Path("entity/classic/%s.png" % entity), skin_atlas(base, mid, accent, glow, 255, seed, entity=True, kind=design))
     # The Ancient Symbiote boss: black-violet with bone-white veins and a pale glow (entity skin only).
     save(Path("entity/ancient.png"), skin_atlas((8, 6, 12), (34, 22, 46), (118, 100, 150), (255, 244, 200),
                                                 255, 211, entity=True, kind="ancient"))

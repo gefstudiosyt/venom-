@@ -57,7 +57,8 @@ public class LayerSymbioteSuit implements LayerRenderer<EntityPlayer> {
     }
 
     private ResourceLocation getTexture(SymbioteType type) {
-        return new ResourceLocation("venom", "textures/models/" + type.getSuitTexture() + ".png");
+        return new ResourceLocation("venom", "textures/models/"
+                + (com.venommod.venom.config.VenomConfig.skins.classicSkins ? "classic/" : "") + type.getSuitTexture() + ".png");
     }
 
     @Override

@@ -9,6 +9,6 @@ public class RenderSymbiote extends RenderLiving<EntitySymbiote> {
     public RenderSymbiote(RenderManager manager) { super(manager,new ModelSymbiote(),0.45F); }
     @Override protected ResourceLocation getEntityTexture(EntitySymbiote entity) {
         String texture=entity.getSymbioteType().getEntityTexture();
-        return new ResourceLocation(Reference.MOD_ID,"textures/entity/"+texture+".png");
+        return new ResourceLocation(Reference.MOD_ID,"textures/entity/"+(com.venommod.venom.config.VenomConfig.skins.classicSkins ? "classic/" : "")+texture+".png");
     }
 }

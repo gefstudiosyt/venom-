@@ -22,6 +22,14 @@ public class VenomConfig {
     public static Nest nest = new Nest();
     public static Boss boss = new Boss();
 
+    @Config.Comment("Which skin set the suits and symbiote creatures use. Changes apply after a resource reload (F3+T) or a restart.")
+    public static Skins skins = new Skins();
+
+    public static class Skins {
+        @Config.Comment("false = the dark vein-pattern skins (default). true = the classic skins where every type has its own surface pattern.")
+        public boolean classicSkins = false;
+    }
+
     public static class Meteor {
         @Config.Comment("Enable natural meteor craters in the Overworld.") public boolean enabled = true;
         @Config.RangeInt(min=1,max=100000) public int chunkRarity = 150;
