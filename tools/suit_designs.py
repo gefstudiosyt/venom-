@@ -141,8 +141,8 @@ def trace(c, rect, rng, color, count, style, t=0.75):
 
 # ---------------------------------------------------------------- faces
 FACES = {
-    "venom": dict(eye=[(9, 12), (10, 12), (10, 11), (11, 11)],
-                  mark=[(11, 9), (12, 9)], jaw=[(9, 13), (9, 14), (9, 15), (14, 13), (14, 14), (14, 15)]),
+    "venom": dict(eye=[(9, 10), (9, 11), (10, 11), (10, 12), (11, 12)],
+                  mark=[(11, 9), (12, 9)], jaw=[(x, 14) for x in range(9, 15)]),
     "carnage": dict(eye=[(9, 10), (10, 10), (10, 11), (11, 11), (11, 12)],
                     mark=[(12, 8), (11, 9), (12, 13), (11, 14), (12, 15)], jaw=[]),
     "anti": dict(eye=[(9, 11), (10, 11), (9, 12), (10, 12)],
@@ -179,7 +179,7 @@ def paint_face(c, kind, entity):
         eyes.add((23 - x, y))
     for (x, y) in eyes:
         c.set(x, y, c.glow)
-    for (x, y) in eyes:                                       # soft halo above and below each eye
+    for (x, y) in (() if kind == "venom" else eyes):          # soft halo above and below each eye
         for (hx, hy) in ((x, y - 1), (x, y + 1)):
             if (hx, hy) not in eyes and 8 <= hy <= 15 and hy != 10:
                 c.tint(hx, hy, c.accent, 0.5)
@@ -187,12 +187,21 @@ def paint_face(c, kind, entity):
         for (x, y) in list(eyes):
             if (x, y + 1) not in eyes and y + 1 <= 15:
                 c.tint(x, y + 1, c.glow, 0.7)
+    if kind == "venom":                                       # wide toothy grin: dark line, glowing fangs
+        for x in range(8, 16):
+            c.set(x, 14, mix(c.base, (0, 0, 0), 0.6))
+        for x in range(8, 16):
+            c.set(x, 13, mix(c.base, (0, 0, 0), 0.4))
+        for x in (9, 11, 12, 14):
+            c.set(x, 15, c.glow)
+        for x in (8, 15):
+            c.set(x, 14, c.accent)
     mark_color = c.glow if kind in ("royal",) else c.accent
-    for (x, y) in spec["mark"]:
+    for (x, y) in ([] if kind == "venom" else spec["mark"]):
         c.set(x, y, mark_color)
         if kind != "royal":
             c.set(23 - x, y, mark_color) if (23 - x) != x else None
-    if kind in ("venom", "anti", "phantom"):                  # forehead orb glows
+    if kind in ("anti", "phantom"):                           # forehead orb glows
         for (x, y) in spec["mark"][:2]:
             c.set(x, y, c.glow)
     if kind == "royal":
@@ -416,6 +425,12 @@ def apply_design(kind, image, base, mid, accent, glow, seed, entity=False):
             for x in range(rect[0], rect[2] + 1):
                 if rng.random() < 0.025:
                     c.tint(x, y, glow if rng.random() < 0.3 else accent, 0.9)
+
+    if kind == "venom":                                        # deeper, glossier black body
+        for rect in BASE_REGIONS.values():
+            for y in range(rect[1], rect[3] + 1):
+                for x in range(rect[0], rect[2] + 1):
+                    c.tint(x, y, mix(base, (0, 0, 0), 0.5), 0.45)
 
     keep = [c.snapshot(FACE), c.snapshot(CHEST), c.snapshot(BACK)]
 
