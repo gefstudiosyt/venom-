@@ -225,8 +225,9 @@ def ring_points(cx, cy, r0, r1, rect, gap=None):
 
 
 def chest_venom(c, rng):
-    c.many(ring_points(23.5, 25.5, 2.3, 3.3, CHEST), c.accent)
-    c.many([(23, 25), (24, 25), (23, 26), (24, 26)], c.glow)
+    bright = mix(c.glow, (255, 255, 255), 0.55)
+    c.many(ring_points(23.5, 25.5, 2.3, 3.3, CHEST), bright)
+    c.many([(23, 25), (24, 25), (23, 26), (24, 26)], bright)
     c.many([(23, 21), (24, 21), (23, 22), (24, 22), (21, 28), (20, 29), (20, 30), (26, 28), (27, 29), (27, 30)],
            c.accent, 0.9)
 
@@ -389,7 +390,7 @@ def back_filigree(c, rng):
 
 
 DESIGNS = {
-    "venom":   dict(pattern=pat_scales, lines=None,       chest=chest_venom,   back=back_lattice),
+    "venom":   dict(pattern=None, lines="jag",       chest=chest_venom,   back=back_lattice),
     "carnage": dict(pattern=None,       lines="jag",      chest=chest_carnage, back=back_zigzag),
     "anti":    dict(pattern=pat_lattice, lines=None,      chest=chest_anti,    back=back_lattice),
     "azure":   dict(pattern=pat_ripples, lines=None,      chest=chest_azure,   back=back_waves),
@@ -430,7 +431,7 @@ def apply_design(kind, image, base, mid, accent, glow, seed, entity=False):
         for rect in BASE_REGIONS.values():
             for y in range(rect[1], rect[3] + 1):
                 for x in range(rect[0], rect[2] + 1):
-                    c.tint(x, y, mix(base, (0, 0, 0), 0.5), 0.45)
+                    c.tint(x, y, mix(base, (0, 0, 0), 0.7), 0.7)
 
     keep = [c.snapshot(FACE), c.snapshot(CHEST), c.snapshot(BACK)]
 
