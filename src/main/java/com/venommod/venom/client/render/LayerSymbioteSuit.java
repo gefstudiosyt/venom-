@@ -31,8 +31,11 @@ public class LayerSymbioteSuit implements LayerRenderer<EntityPlayer> {
         }
 
         ISymbiote symbiote = player.getCapability(CapabilityHandler.SYMBIOTE, null);
-        if (symbiote == null || !symbiote.isSuitActive() || symbiote.getType() == SymbioteType.NONE
-                || player.isInvisible()) {
+        if (symbiote == null || symbiote.getType() == SymbioteType.NONE || player.isInvisible()) {
+            return;
+        }
+        float progress = com.venommod.venom.client.SuitTransform.update(player, symbiote.isSuitActive());
+        if (!com.venommod.venom.client.SuitTransform.visible(progress)) {
             return;
         }
 
@@ -48,12 +51,39 @@ public class LayerSymbioteSuit implements LayerRenderer<EntityPlayer> {
         suitModel.setLivingAnimations(player, limbSwing, limbSwingAmount, partialTicks);
         suitModel.setRotationAngles(limbSwing, limbSwingAmount, ageInTicks,
             netHeadYaw, headPitch, scale, player);
+        applyProgress(progress);
         suitModel.render(player, limbSwing, limbSwingAmount, ageInTicks,
             netHeadYaw, headPitch, scale);
+        suitModel.setVisible(true);
 
         GlStateManager.disableBlend();
         GlStateManager.disableRescaleNormal();
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+    }
+
+    /** Shows the suit piece by piece: arms 0-20%, torso 20-40%, legs 40-60%, head 60-80%, then it settles. */
+    private void applyProgress(float progress) {
+        if (progress >= 1.0F) {
+            suitModel.setVisible(true);
+            return;
+        }
+        suitModel.setVisible(false);
+        boolean arms = progress > 0.0F;
+        boolean torso = progress > 0.2F;
+        boolean legs = progress > 0.4F;
+        boolean head = progress > 0.6F;
+        suitModel.bipedLeftArm.showModel = arms;
+        suitModel.bipedRightArm.showModel = arms;
+        suitModel.bipedLeftArmwear.showModel = arms;
+        suitModel.bipedRightArmwear.showModel = arms;
+        suitModel.bipedBody.showModel = torso;
+        suitModel.bipedBodyWear.showModel = torso;
+        suitModel.bipedLeftLeg.showModel = legs;
+        suitModel.bipedRightLeg.showModel = legs;
+        suitModel.bipedLeftLegwear.showModel = legs;
+        suitModel.bipedRightLegwear.showModel = legs;
+        suitModel.bipedHead.showModel = head;
+        suitModel.bipedHeadwear.showModel = head;
     }
 
     private ResourceLocation getTexture(SymbioteType type) {

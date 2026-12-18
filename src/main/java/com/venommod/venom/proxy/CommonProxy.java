@@ -21,6 +21,8 @@ public class CommonProxy {
     }
     public void init(FMLInitializationEvent event) {}
     public void postInit(FMLPostInitializationEvent event) {}
+    /** Client only: looks up an entity of the client world by id; null on a dedicated server. */
+    public net.minecraft.entity.Entity getClientEntity(int id) { return null; }
     public EntityPlayer getPlayer(MessageContext ctx) { return ctx.getServerHandler().player; }
     public IThreadListener getThreadListener(MessageContext ctx) { return ctx.getServerHandler().player.getServerWorld(); }
 }

@@ -29,11 +29,24 @@ public final class CapabilityHandler {
     }
     public static void sync(EntityPlayer player) {
         if (!player.world.isRemote && player.hasCapability(SYMBIOTE, null))
-            PacketHandler.CHANNEL.sendTo(new MessageSyncSymbiote(player.getCapability(SYMBIOTE, null)), (net.minecraft.entity.player.EntityPlayerMP) player);
+        {
+            ISymbiote cap = player.getCapability(SYMBIOTE, null);
+            PacketHandler.CHANNEL.sendTo(new MessageSyncSymbiote(cap), (net.minecraft.entity.player.EntityPlayerMP) player);
+            // everyone who can see this player also needs to see the suit
+            PacketHandler.CHANNEL.sendToAllTracking(new com.venommod.venom.network.MessageSuitState(player, cap), player);
+        }
     }
     public static class ForgeEvents {
         @SubscribeEvent public void attach(AttachCapabilitiesEvent<Entity> event) {
             if (event.getObject() instanceof EntityPlayer) event.addCapability(KEY, new SymbioteProvider());
+        }
+        @SubscribeEvent public void startTracking(PlayerEvent.StartTracking event) {
+            if (event.getTarget() instanceof EntityPlayer && event.getEntityPlayer() instanceof net.minecraft.entity.player.EntityPlayerMP
+                    && event.getTarget().hasCapability(SYMBIOTE, null)) {
+                EntityPlayer target = (EntityPlayer) event.getTarget();
+                PacketHandler.CHANNEL.sendTo(new com.venommod.venom.network.MessageSuitState(target, target.getCapability(SYMBIOTE, null)),
+                        (net.minecraft.entity.player.EntityPlayerMP) event.getEntityPlayer());
+            }
         }
         @SubscribeEvent public void clone(PlayerEvent.Clone event) {
             if (event.getOriginal().hasCapability(SYMBIOTE, null) && event.getEntityPlayer().hasCapability(SYMBIOTE, null)) {

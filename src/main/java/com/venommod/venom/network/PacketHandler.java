@@ -12,6 +12,7 @@ public final class PacketHandler {
         int id = 0;
         CHANNEL.registerMessage(MessageSyncSymbiote.Handler.class, MessageSyncSymbiote.class, id++, Side.CLIENT);
         CHANNEL.registerMessage(MessageKeyAction.Handler.class, MessageKeyAction.class, id++, Side.SERVER);
+        CHANNEL.registerMessage(MessageSuitState.Handler.class, MessageSuitState.class, id++, Side.CLIENT);
         registered = true;
     }
 }

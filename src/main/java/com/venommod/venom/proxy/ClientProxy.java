@@ -64,6 +64,9 @@ public class ClientProxy extends CommonProxy {
         }
     }
     @Override public void postInit(FMLPostInitializationEvent event) { super.postInit(event); }
+    @Override public net.minecraft.entity.Entity getClientEntity(int id) {
+        return Minecraft.getMinecraft().world == null ? null : Minecraft.getMinecraft().world.getEntityByID(id);
+    }
     @Override public EntityPlayer getPlayer(MessageContext ctx) {
         return ctx.side.isClient() ? Minecraft.getMinecraft().player : super.getPlayer(ctx);
     }
