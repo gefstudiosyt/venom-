@@ -323,37 +323,69 @@ def make_boss_phases():
         ((10, 6, 18), (140, 80, 200), (44, 34, 62),  (176, 150, 110), (244, 232, 196)),
         ((12, 6, 18), (190, 70, 110), (48, 22, 52),  (214, 172, 70),  (255, 236, 170)),
     ]
+
     def shade(c, k):
         return tuple(max(0, min(255, int(v * k))) for v in c)
+
+    def blend(a, b, t):
+        return tuple(int(a[i] * (1 - t) + b[i] * t) for i in range(3))
+
     for ph, (goo, vein, armor, trim, bone) in enumerate(palettes, 1):
         rnd = random.Random(900 + ph)
+        # soft 2x2 noise so the surface reads as material rather than static
+        blocks = [[0.88 + rnd.random() * 0.24 for _ in range(64)] for _ in range(64)]
         img = Image.new("RGBA", (128, 128), (0, 0, 0, 255))
         px = img.load()
+        # branching veins for the goo and tendril swatches
+        veins = set()
+        for _ in range(14):
+            x, y = rnd.randrange(64), rnd.randrange(64)
+            for _ in range(rnd.randrange(10, 28)):
+                veins.add((x % 64, y % 64))
+                x += rnd.choice((-1, 0, 1, 1))
+                y += rnd.choice((-1, 0, 1, 1))
         for y in range(128):
             for x in range(128):
                 qx, qy = x // 64, y // 64
-                k = 0.85 + rnd.random() * 0.3
-                if (qx, qy) == (0, 0):      # goo with a faint wet sheen
+                lx, ly = x % 64, y % 64
+                k = blocks[ly // 2 + (0)][lx // 2] if ly // 2 < 64 and lx // 2 < 64 else 1.0
+                k = blocks[(ly // 2) % 64][(lx // 2) % 64] * (0.94 + rnd.random() * 0.12)
+                if (qx, qy) == (0, 0):      # goo: glossy, with glowing veins and wet highlights
                     c = shade(goo, k)
-                    if rnd.random() < 0.03:
-                        c = shade(vein, 0.7)
-                elif (qx, qy) == (1, 0):    # armour plates with trim lines and rivets
+                    if (lx, ly) in veins:
+                        c = blend(c, vein, 0.75)
+                    elif rnd.random() < 0.012:
+                        c = blend(c, (200, 190, 230), 0.6)       # wet highlight
+                elif (qx, qy) == (1, 0):    # armour: bevelled 8x8 plates, rivets, scratches
                     c = shade(armor, k)
-                    lx, ly = x - 64, y
-                    if lx % 8 == 0 or ly % 8 == 0:
-                        c = shade(trim, 0.55 + rnd.random() * 0.2)
-                    if lx % 8 == 4 and ly % 8 == 4:
-                        c = trim
-                elif (qx, qy) == (0, 1):    # tendrils: black with veins
-                    c = shade(goo, k * 0.8)
-                    ly = y - 64
-                    wave = int(3 * math.sin(x * 0.35 + ly * 0.15))
+                    ex, ey = lx % 8, ly % 8
+                    if ex == 0 or ey == 0:
+                        c = shade(trim, 0.45)                    # seam
+                    elif ex == 1 or ey == 1:
+                        c = shade(trim, 0.85 + rnd.random() * 0.1)   # lit top-left bevel
+                    elif ex == 7 or ey == 7:
+                        c = shade(armor, 0.6)                    # shadowed bottom-right
+                    if ex == 4 and ey == 4:
+                        c = trim                                  # rivet
+                    if rnd.random() < 0.015:
+                        c = shade(trim, 0.7)                      # scratch
+                elif (qx, qy) == (0, 1):    # tendrils: dark flesh with pulsing bands and veins
+                    c = shade(goo, k * 0.85)
+                    wave = int(3 * math.sin(lx * 0.35 + ly * 0.15))
                     if (ly + wave) % 9 == 0:
-                        c = shade(vein, 0.8 + rnd.random() * 0.3)
-                else:                       # bone / glow
-                    c = shade(bone, 0.9 + rnd.random() * 0.15)
-                    if rnd.random() < 0.05:
-                        c = shade(bone, 0.6)
+                        c = shade(vein, 0.75 + rnd.random() * 0.3)
+                    if (lx, ly) in veins:
+                        c = blend(c, vein, 0.5)
+                    if ly % 16 < 2:
+                        c = shade(c, 0.6)                         # segment rings
+                else:                       # bone / glow: banded, cracked, with a warm core
+                    c = shade(bone, 0.9 + (k - 1) * 0.6)
+                    if ly % 12 < 1:
+                        c = shade(bone, 0.65)                     # growth rings
+                    if rnd.random() < 0.04:
+                        c = shade(bone, 0.55)                     # cracks
+                    if (lx - 32) ** 2 + (ly - 32) ** 2 < 20:
+                        c = blend(c, (255, 255, 255), 0.5)        # bright centre
                 px[x, y] = (c[0], c[1], c[2], 255)
         save(Path("entity/ancient_p%d.png" % ph), img)
 
