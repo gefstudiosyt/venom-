@@ -75,6 +75,7 @@ public class EntityAncientSymbiote extends EntityMob {
         experienceValue = 250;
         enablePersistence();
         updateSize();
+        refreshBar();
     }
 
     @Override
@@ -93,14 +94,41 @@ public class EntityAncientSymbiote extends EntityMob {
         return Math.max(1, Math.min(5, dataManager.get(PHASE).intValue()));
     }
 
-    /** Model scale for a phase: it grows as it evolves. */
+    private static final String[] PHASE_NAMES = {
+            "The Blob", "The Awakening", "Hive Lord", "Ancient One", "True Ancient"};
+    private static final float[] PHASE_SCALE = {2.0F, 1.1F, 1.3F, 1.5F, 1.7F};
+    private static final float[] PHASE_WIDTH = {1.8F, 0.9F, 1.2F, 1.6F, 2.2F};
+    private static final float[] PHASE_HEIGHT = {1.3F, 1.9F, 2.6F, 3.7F, 5.0F};
+
+    private static int idx(int phase) {
+        return Math.max(1, Math.min(5, phase)) - 1;
+    }
+
+    /** Name of a phase: Blob, Awakening, Hive Lord, Ancient One, True Ancient. */
+    public static String phaseName(int phase) {
+        return PHASE_NAMES[idx(phase)];
+    }
+
+    /** Render scale of the phase's model (the models are built at different sizes). */
     public static float modelScale(int phase) {
-        return 1.4F + 0.2F * (Math.max(1, Math.min(5, phase)) - 1);
+        return PHASE_SCALE[idx(phase)];
     }
 
     private void updateSize() {
-        float s = modelScale(getPhase());
-        setSize(0.7F * s, 1.8F * s);
+        int i = idx(getPhase());
+        setSize(PHASE_WIDTH[i], PHASE_HEIGHT[i]);
+    }
+
+    @Override
+    public String getName() {
+        return phaseName(getPhase());
+    }
+
+    /** The boss bar only appears once the boss reaches phase 4; the title follows the phase. */
+    private void refreshBar() {
+        bossInfo.setName(phaseTitle());
+        bossInfo.setVisible(getPhase() >= 4);
+        bossInfo.setColor(getPhase() >= 5 ? BossInfo.Color.RED : BossInfo.Color.PURPLE);
     }
 
     private static double scale() {
@@ -418,8 +446,8 @@ public class EntityAncientSymbiote extends EntityMob {
         dataManager.set(PHASE, Integer.valueOf(next));
         applyPhaseStats();
         setHealth(Math.min(getMaxHealth(), getMaxHealth() * Math.min(1.0F, ratio + 0.25F)));
-        bossInfo.setName(phaseTitle());
-        tell("§5The Ancient Symbiote evolves. Phase " + next + " of 5.");
+        refreshBar();
+        tell("§5The Ancient Symbiote evolves into " + phaseName(next) + ". Phase " + next + " of 5.");
         world.playSound(null, posX, posY, posZ, SoundEvents.ENTITY_ENDERDRAGON_GROWL,
                 SoundCategory.HOSTILE, 2.5F, 0.4F + 0.1F * next);
         if (world instanceof WorldServer) {
@@ -440,7 +468,7 @@ public class EntityAncientSymbiote extends EntityMob {
     }
 
     private ITextComponent phaseTitle() {
-        return new TextComponentString("The Ancient Symbiote - Phase " + getPhase());
+        return new TextComponentString(phaseName(getPhase()) + " - Phase " + getPhase());
     }
 
     private void announceLocation() {
@@ -539,6 +567,6 @@ public class EntityAncientSymbiote extends EntityMob {
             if (needs != null && phase - 1 < needs.length) biomass = Math.max(biomass, needs[phase - 1]);
         }
         stage = getHealth() > getMaxHealth() * 0.66F ? 1 : getHealth() > getMaxHealth() * 0.33F ? 2 : 3;
-        bossInfo.setName(phaseTitle());
+        refreshBar();
     }
 }

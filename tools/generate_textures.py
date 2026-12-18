@@ -312,6 +312,52 @@ def make_nest_items():
     save(Path("items/ancient_heart.png"), heart)
 
 
+def make_boss_phases():
+    """Five 128x128 boss skins made of four 64x64 swatches: goo, armour, tendril, bone/glow."""
+    import random
+    # per phase: goo, vein, armour, armour trim, bone
+    palettes = [
+        ((8, 6, 12),  (60, 40, 90),   (30, 26, 40),  (80, 70, 100),  (225, 220, 205)),
+        ((8, 6, 14),  (96, 60, 150),  (32, 26, 46),  (90, 76, 120),  (232, 226, 205)),
+        ((10, 7, 16), (120, 70, 180), (52, 44, 66),  (130, 112, 150), (238, 230, 205)),
+        ((10, 6, 18), (140, 80, 200), (44, 34, 62),  (176, 150, 110), (244, 232, 196)),
+        ((12, 6, 18), (190, 70, 110), (48, 22, 52),  (214, 172, 70),  (255, 236, 170)),
+    ]
+    def shade(c, k):
+        return tuple(max(0, min(255, int(v * k))) for v in c)
+    for ph, (goo, vein, armor, trim, bone) in enumerate(palettes, 1):
+        rnd = random.Random(900 + ph)
+        img = Image.new("RGBA", (128, 128), (0, 0, 0, 255))
+        px = img.load()
+        for y in range(128):
+            for x in range(128):
+                qx, qy = x // 64, y // 64
+                k = 0.85 + rnd.random() * 0.3
+                if (qx, qy) == (0, 0):      # goo with a faint wet sheen
+                    c = shade(goo, k)
+                    if rnd.random() < 0.03:
+                        c = shade(vein, 0.7)
+                elif (qx, qy) == (1, 0):    # armour plates with trim lines and rivets
+                    c = shade(armor, k)
+                    lx, ly = x - 64, y
+                    if lx % 8 == 0 or ly % 8 == 0:
+                        c = shade(trim, 0.55 + rnd.random() * 0.2)
+                    if lx % 8 == 4 and ly % 8 == 4:
+                        c = trim
+                elif (qx, qy) == (0, 1):    # tendrils: black with veins
+                    c = shade(goo, k * 0.8)
+                    ly = y - 64
+                    wave = int(3 * math.sin(x * 0.35 + ly * 0.15))
+                    if (ly + wave) % 9 == 0:
+                        c = shade(vein, 0.8 + rnd.random() * 0.3)
+                else:                       # bone / glow
+                    c = shade(bone, 0.9 + rnd.random() * 0.15)
+                    if rnd.random() < 0.05:
+                        c = shade(bone, 0.6)
+                px[x, y] = (c[0], c[1], c[2], 255)
+        save(Path("entity/ancient_p%d.png" % ph), img)
+
+
 def main():
     save(Path("items/venom_logo.png"), make_logo())
     for key, (suit, entity, base, mid, accent, glow, alpha, seed) in TYPES.items():
@@ -327,6 +373,7 @@ def main():
             design = "venom"
         save(Path("models/classic/%s.png" % suit), skin_atlas(base, mid, accent, glow, alpha, seed, kind=design))
         save(Path("entity/classic/%s.png" % entity), skin_atlas(base, mid, accent, glow, 255, seed, entity=True, kind=design))
+    make_boss_phases()
     # The Ancient Symbiote boss: black-violet with bone-white veins and a pale glow (entity skin only).
     save(Path("entity/ancient.png"), skin_atlas((8, 6, 12), (34, 22, 46), (118, 100, 150), (255, 244, 200),
                                                 255, 211, entity=True, kind="ancient"))
