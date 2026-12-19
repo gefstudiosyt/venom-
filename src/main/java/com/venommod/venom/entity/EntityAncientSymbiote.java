@@ -55,6 +55,13 @@ public class EntityAncientSymbiote extends EntityMob {
     private int lashCooldown = 80;
     private int lashWindup;
     private int summonCooldown = 200;
+    // phase attacks (see phaseAttacks)
+    private int atkA = 60;
+    private int atkB = 100;
+    private int atkC = 200;
+    private int slamWindup;
+    private int stormWindup;
+    private double[][] stormPoints = new double[0][];
     private int volleyCooldown = 100;
     private int volleyWindup;
     private EntityLivingBase volleyTarget;
@@ -262,6 +269,8 @@ public class EntityAncientSymbiote extends EntityMob {
                     SoundCategory.HOSTILE, 1.5F, 0.6F);
         }
 
+        if (VenomConfig.boss.phaseAttacks) phaseAttacks(target);
+
         if (stage >= 2 && --summonCooldown <= 0) {
             summonCooldown = VenomConfig.boss.summonIntervalTicks;
             summon(2);
@@ -283,6 +292,210 @@ public class EntityAncientSymbiote extends EntityMob {
 
     private static double square(double value) {
         return value * value;
+    }
+
+    // ------------------------------------------------------------------ phase attacks
+
+    private float pdmg(double base) {
+        return (float) (base * damageScale() * VenomConfig.boss.phaseAttackPercent / 100.0D);
+    }
+
+    /**
+     * Every phase has its own moves on top of the stage behaviour:
+     * 1 Blob: acid spit and ooze pounce. 2 Awakening: tendril snare. 3 Hive Lord: armour slam.
+     * 4 Ancient One: tendril barrage and crest pulse. 5 True Ancient: barrage on more targets and the crown storm.
+     */
+    private void phaseAttacks(EntityLivingBase target) {
+        int phase = getPhase();
+        double dist2 = getDistanceSq(target);
+        atkA--;
+        atkB--;
+        atkC--;
+
+        if (phase == 1) {
+            if (atkA <= 0 && dist2 > 9.0D && dist2 < square(13.0D) && canEntityBeSeen(target)) {
+                atkA = 70;
+                spit(target);
+            }
+            if (atkB <= 0 && dist2 > 9.0D && dist2 < square(9.0D) && onGround) {
+                atkB = 110;
+                pounce(target);
+            }
+        } else if (phase == 2) {
+            if (atkA <= 0 && dist2 > 4.0D && dist2 < square(13.0D) && canEntityBeSeen(target)) {
+                atkA = 130;
+                snare(target);
+            }
+        } else if (phase == 3) {
+            if (slamWindup > 0) {
+                slamWindup--;
+                telegraphRing(1.0D - slamWindup / 20.0D);
+                if (slamWindup == 0) slam();
+            } else if (atkA <= 0 && dist2 < square(8.0D)) {
+                atkA = 150;
+                slamWindup = 20;
+                world.playSound(null, posX, posY, posZ, SoundEvents.ENTITY_IRONGOLEM_ATTACK,
+                        SoundCategory.HOSTILE, 1.6F, 0.5F);
+            }
+        } else {
+            if (atkA <= 0 && dist2 < square(16.0D)) {
+                atkA = phase >= 5 ? 110 : 150;
+                barrage(phase >= 5 ? 5 : 3);
+            }
+            if (phase == 4 && atkB <= 0 && dist2 < square(10.0D)) {
+                atkB = 280;
+                pulse();
+            }
+            if (phase >= 5) {
+                if (stormWindup > 0) {
+                    stormWindup--;
+                    stormTelegraph();
+                    if (stormWindup == 0) stormStrike();
+                } else if (atkC <= 0 && dist2 < square(24.0D)) {
+                    atkC = 230;
+                    stormStart();
+                }
+            }
+        }
+    }
+
+    /** Phase 1: a glob of acid that poisons. */
+    private void spit(EntityLivingBase target) {
+        if (!isVictim(target)) return;
+        target.attackEntityFrom(DamageSource.causeMobDamage(this), pdmg(VenomConfig.boss.spitDamage));
+        target.addPotionEffect(new PotionEffect(MobEffects.POISON, 80, 0));
+        line(target);
+        world.playSound(null, posX, posY, posZ, SoundEvents.ENTITY_SLIME_ATTACK, SoundCategory.HOSTILE, 1.2F, 0.5F);
+    }
+
+    /** Phase 1: the blob leaps at its target. */
+    private void pounce(EntityLivingBase target) {
+        double dx = target.posX - posX;
+        double dz = target.posZ - posZ;
+        double length = Math.max(0.1D, Math.sqrt(dx * dx + dz * dz));
+        motionX = dx / length * 0.9D;
+        motionZ = dz / length * 0.9D;
+        motionY = 0.55D;
+        velocityChanged = true;
+        world.playSound(null, posX, posY, posZ, SoundEvents.ENTITY_SLIME_JUMP, SoundCategory.HOSTILE, 1.4F, 0.4F);
+    }
+
+    /** Phase 2: a tendril catches the target and drags it in. */
+    private void snare(EntityLivingBase target) {
+        if (!isVictim(target)) return;
+        target.attackEntityFrom(DamageSource.causeMobDamage(this), pdmg(VenomConfig.boss.snareDamage));
+        double dx = posX - target.posX;
+        double dz = posZ - target.posZ;
+        double length = Math.max(0.1D, Math.sqrt(dx * dx + dz * dz));
+        target.motionX = dx / length * 1.1D;
+        target.motionY = 0.25D;
+        target.motionZ = dz / length * 1.1D;
+        target.velocityChanged = true;
+        target.addPotionEffect(new PotionEffect(MobEffects.SLOWNESS, 50, 2));
+        line(target);
+        world.playSound(null, posX, posY, posZ, SoundEvents.ENTITY_ENDERDRAGON_FLAP, SoundCategory.HOSTILE, 1.0F, 1.2F);
+    }
+
+    /** Phase 3: the armoured fist hits the ground, hurling everyone nearby into the air. */
+    private void slam() {
+        double radius = 6.5D;
+        float damage = pdmg(VenomConfig.boss.slamDamage);
+        for (EntityLivingBase entity : world.getEntitiesWithinAABB(EntityLivingBase.class,
+                getEntityBoundingBox().grow(radius))) {
+            if (!isVictim(entity) || getDistanceSq(entity) > radius * radius) continue;
+            entity.attackEntityFrom(DamageSource.causeMobDamage(this), damage);
+            entity.motionY = 0.8D;
+            entity.velocityChanged = true;
+        }
+        if (world instanceof WorldServer) {
+            ((WorldServer) world).spawnParticle(EnumParticleTypes.EXPLOSION_LARGE, posX, posY + 0.2D, posZ,
+                    6, radius * 0.4D, 0.1D, radius * 0.4D, 0.0D);
+        }
+        world.playSound(null, posX, posY, posZ, SoundEvents.ENTITY_GENERIC_EXPLODE, SoundCategory.HOSTILE, 1.5F, 0.6F);
+    }
+
+    /** Phases 4-5: tendrils lash out at several victims at once. */
+    private void barrage(int maxTargets) {
+        int hit = 0;
+        for (EntityLivingBase entity : world.getEntitiesWithinAABB(EntityLivingBase.class,
+                getEntityBoundingBox().grow(16.0D))) {
+            if (hit >= maxTargets) break;
+            if (!isVictim(entity) || !canEntityBeSeen(entity)) continue;
+            entity.attackEntityFrom(DamageSource.causeMobDamage(this), pdmg(VenomConfig.boss.barrageDamage));
+            entity.addPotionEffect(new PotionEffect(MobEffects.WITHER, 60, 0));
+            line(entity);
+            hit++;
+        }
+        if (hit > 0) {
+            world.playSound(null, posX, posY, posZ, SoundEvents.ENTITY_WITHER_SHOOT, SoundCategory.HOSTILE, 1.3F, 0.7F);
+        }
+    }
+
+    /** Phase 4: the crest flares, blinding everyone close by. */
+    private void pulse() {
+        for (EntityPlayer player : world.getEntitiesWithinAABB(EntityPlayer.class, getEntityBoundingBox().grow(10.0D))) {
+            if (!isVictim(player)) continue;
+            player.addPotionEffect(new PotionEffect(MobEffects.BLINDNESS, 60, 0));
+            player.addPotionEffect(new PotionEffect(MobEffects.NAUSEA, 80, 0));
+        }
+        if (world instanceof WorldServer) {
+            ((WorldServer) world).spawnParticle(EnumParticleTypes.SPELL_WITCH, posX, posY + height, posZ,
+                    60, 1.2D, 0.8D, 1.2D, 0.2D);
+        }
+        world.playSound(null, posX, posY, posZ, SoundEvents.ENTITY_ELDER_GUARDIAN_CURSE, SoundCategory.HOSTILE, 1.5F, 0.6F);
+    }
+
+    /** Phase 5: the crown marks the ground under every player; moments later tendrils erupt there. */
+    private void stormStart() {
+        java.util.List<EntityPlayer> players = world.getEntitiesWithinAABB(EntityPlayer.class,
+                getEntityBoundingBox().grow(24.0D));
+        java.util.List<double[]> points = new java.util.ArrayList<double[]>();
+        for (EntityPlayer player : players) {
+            if (!isVictim(player)) continue;
+            points.add(new double[]{player.posX, player.posY, player.posZ});
+            for (int i = 0; i < 2; i++) {
+                points.add(new double[]{player.posX + (rand.nextDouble() - 0.5D) * 8.0D, player.posY,
+                        player.posZ + (rand.nextDouble() - 0.5D) * 8.0D});
+            }
+        }
+        if (points.isEmpty()) return;
+        stormPoints = points.toArray(new double[points.size()][]);
+        stormWindup = 34;
+        tell("\u00a7cThe True Ancient calls down its tendrils!");
+        world.playSound(null, posX, posY, posZ, SoundEvents.ENTITY_ENDERDRAGON_GROWL, SoundCategory.HOSTILE, 2.0F, 0.4F);
+    }
+
+    private void stormTelegraph() {
+        if (!(world instanceof WorldServer) || stormWindup % 3 != 0) return;
+        WorldServer ws = (WorldServer) world;
+        double radius = 2.2D * (1.0D - stormWindup / 34.0D) + 0.4D;
+        for (double[] point : stormPoints) {
+            for (int i = 0; i < 8; i++) {
+                double angle = i * (Math.PI / 4.0D);
+                ws.spawnParticle(EnumParticleTypes.REDSTONE, point[0] + Math.cos(angle) * radius, point[1] + 0.1D,
+                        point[2] + Math.sin(angle) * radius, 1, 0.0D, 0.0D, 0.0D, 0.0D);
+            }
+        }
+    }
+
+    private void stormStrike() {
+        float damage = pdmg(VenomConfig.boss.stormDamage);
+        for (double[] point : stormPoints) {
+            net.minecraft.util.math.AxisAlignedBB box = new net.minecraft.util.math.AxisAlignedBB(
+                    point[0] - 2.2D, point[1] - 1.0D, point[2] - 2.2D, point[0] + 2.2D, point[1] + 3.0D, point[2] + 2.2D);
+            for (EntityLivingBase entity : world.getEntitiesWithinAABB(EntityLivingBase.class, box)) {
+                if (!isVictim(entity)) continue;
+                entity.attackEntityFrom(DamageSource.causeMobDamage(this), damage);
+                entity.motionY = 0.6D;
+                entity.velocityChanged = true;
+            }
+            if (world instanceof WorldServer) {
+                ((WorldServer) world).spawnParticle(EnumParticleTypes.SMOKE_LARGE, point[0], point[1] + 1.0D, point[2],
+                        25, 0.4D, 1.0D, 0.4D, 0.05D);
+            }
+        }
+        stormPoints = new double[0][];
+        world.playSound(null, posX, posY, posZ, SoundEvents.ENTITY_LIGHTNING_THUNDER, SoundCategory.HOSTILE, 1.5F, 1.3F);
     }
 
     private void enterStage(int newStage) {

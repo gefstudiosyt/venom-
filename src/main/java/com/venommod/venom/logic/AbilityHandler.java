@@ -51,6 +51,7 @@ public final class AbilityHandler {
             case 9: RoyalFusionHandler.cycleCommand(player); break;
             case 10: SpecialAbilities.cycle(player); break;
             case 11: SpecialAbilities.use(player); break;
+            case 12: MutationHandler.press(player); break;
             default: break;
         }
     }
@@ -100,12 +101,13 @@ public final class AbilityHandler {
     /** Tendril AoE without suit or cooldown checks (also used by the Tendril Injector). */
     public static void tendrilBurst(EntityPlayer player) {
         if (player.world.isRemote) return;
-        double range = VenomConfig.abilities.tendrilRange;
+        double mult = com.venommod.venom.logic.MutationHandler.tendrilMultiplier(player);
+        double range = VenomConfig.abilities.tendrilRange * mult;
         List<EntityLivingBase> list = player.world.getEntitiesWithinAABB(
                 EntityLivingBase.class, player.getEntityBoundingBox().grow(range));
         for (EntityLivingBase target : list) {
             if (target == player || !target.isEntityAlive() || ThrallHelper.isHiveMember(target)) continue;
-            target.attackEntityFrom(DamageSource.causePlayerDamage(player), (float) VenomConfig.abilities.tendrilDamage);
+            target.attackEntityFrom(DamageSource.causePlayerDamage(player), (float) (VenomConfig.abilities.tendrilDamage * mult));
             target.knockBack(player, 0.6F, player.posX - target.posX, player.posZ - target.posZ);
         }
         if (player.world instanceof WorldServer) {

@@ -19,5 +19,7 @@ public interface ISymbiote {
     void setHiveFollowers(int value);
     int getBiomass();
     void setBiomass(int value);
+    int getMutations();
+    void setMutations(int value);
     void copyFrom(ISymbiote other);
 }

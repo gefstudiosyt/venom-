@@ -43,6 +43,12 @@ public final class BondProgression {
      * extra slot every configured interval, up to the configured maximum.
      */
     public static int hiveCapacity(ISymbiote symbiote) {
+        int base = baseHiveCapacity(symbiote);
+        return base > 0 && com.venommod.venom.capability.Mutation.has(symbiote, com.venommod.venom.capability.Mutation.HIVE_MASTER)
+                ? base + VenomConfig.mutations.hiveSlots : base;
+    }
+
+    private static int baseHiveCapacity(ISymbiote symbiote) {
         if (symbiote == null || symbiote.getPhase().ordinal() < 10) {
             return 0;
         }
@@ -59,6 +65,12 @@ public final class BondProgression {
 
     /** The largest hive this bond can ever reach. */
     public static int maxCapacity(ISymbiote symbiote) {
+        int bonus = com.venommod.venom.capability.Mutation.has(symbiote, com.venommod.venom.capability.Mutation.HIVE_MASTER)
+                ? VenomConfig.mutations.hiveSlots : 0;
+        return bonus + baseMaxCapacity(symbiote);
+    }
+
+    private static int baseMaxCapacity(ISymbiote symbiote) {
         return symbiote != null && symbiote.getType() == SymbioteType.ROYAL
                 ? Math.max(VenomConfig.royal.startSlots, VenomConfig.royal.maxSlots)
                 : Math.max(3, VenomConfig.hive.maxFollowers);

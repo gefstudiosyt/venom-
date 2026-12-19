@@ -1,0 +1,1 @@
+{"type": "minecraft:crafting_shaped", "pattern": ["MBM", "BCB", "MBM"], "key": {"M": {"item": "venom:biomass_clump"}, "B": {"item": "minecraft:bone"}, "C": {"item": "venom:symbiote_core"}}, "result": {"item": "venom:hive_core"}}

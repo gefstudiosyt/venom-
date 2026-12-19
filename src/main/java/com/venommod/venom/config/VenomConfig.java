@@ -52,6 +52,12 @@ public class VenomConfig {
         @Config.RangeInt(min=0,max=100) public int quarryChance = 3;
         @Config.Comment("Percent chance that a released symbiote is an Eclipse Venom (strong at night, weak in sunlight).")
         @Config.RangeInt(min=0,max=100) public int eclipseChance = 3;
+        @Config.Comment("Percent chance that a released symbiote is a Toxin (poison aura, immune to poison).")
+        @Config.RangeInt(min=0,max=100) public int toxinChance = 2;
+        @Config.Comment("Percent chance that a released symbiote is an Agent Venom (speed and jump).")
+        @Config.RangeInt(min=0,max=100) public int agentChance = 2;
+        @Config.Comment("Percent chance that a released symbiote is a King in Black (very rare; strength, resistance, chilling aura).")
+        @Config.RangeInt(min=0,max=100) public int kingChance = 1;
         @Config.Comment("Percent chance that a new meteor's core is a CRACKED core. A cracked core holds no symbiote: it wakes the Ancient Symbiote instead. 0 = never, 100 = every meteor.")
         @Config.RangeInt(min=0,max=100) public int crackedCoreChancePercent = 10;
     }
@@ -84,6 +90,24 @@ public class VenomConfig {
         @Config.Comment("Radius in blocks where loud sounds (note blocks, explosions, thunder, Sonic Bell) retract the suit.")
         @Config.RangeInt(min=1,max=64) public int soundRadius = 16;
     }
+    public static Mutations mutations = new Mutations();
+
+    public static class Mutations {
+        @Config.Comment("Permanent upgrades bought with biomass (key M cycles, Shift+M buys). Order: Bone Armor, Razor Claws, Regeneration, Shadow Movement, Enhanced Tendrils, Hive Master, Devourer, Predator Sense.")
+        public boolean enabled = true;
+        @Config.RangeInt(min=0,max=5000) public int[] cost = {40, 50, 60, 45, 50, 70, 60, 40};
+        @Config.RangeInt(min=1,max=10) public int[] unlockPhase = {4, 4, 5, 5, 6, 7, 6, 5};
+        @Config.RangeInt(min=1,max=20) public int boneArmorPoints = 6;
+        @Config.RangeDouble(min=0,max=40) public double clawBonusDamage = 3.0D;
+        @Config.RangeInt(min=0,max=100) public int regenBelowHealthPercent = 50;
+        @Config.RangeInt(min=0,max=100) public int shadowFallReductionPercent = 50;
+        @Config.RangeInt(min=0,max=300) public int tendrilBonusPercent = 50;
+        @Config.RangeInt(min=0,max=64) public int hiveSlots = 4;
+        @Config.RangeDouble(min=0,max=40) public double devourHeal = 4.0D;
+        @Config.RangeInt(min=0,max=50) public int devourBiomass = 4;
+        @Config.RangeInt(min=4,max=64) public int senseRadius = 18;
+    }
+
     public static class Abilities {
         @Config.RangeDouble(min=1,max=16) public double tendrilRange = 5.0D;
         @Config.RangeDouble(min=0.5,max=100) public double tendrilDamage = 6.0D;
@@ -238,6 +262,26 @@ public class VenomConfig {
         @Config.RangeDouble(min=8,max=128) public double rushRange = 48.0D;
         @Config.RangeInt(min=20,max=2400) public int rushTicks = 200;
     }
+    public static HiveCore hiveCore = new HiveCore();
+
+    public static class HiveCore {
+        @Config.Comment("The player-owned Hive Core block: biomass bank, slug pen, slug healing, defence and a fusion chamber.")
+        public boolean enabled = true;
+        @Config.RangeInt(min=1,max=3) public int maxLevel = 3;
+        @Config.RangeInt(min=2,max=32) public int baseRadius = 8;
+        @Config.RangeInt(min=0,max=16) public int radiusPerLevel = 4;
+        @Config.Comment("Biomass from the bank spent to grow the core from level 1, 2 and 3 (also needs a diamond).")
+        @Config.RangeInt(min=0,max=5000) public int[] upgradeBiomass = {60, 150, 300};
+        @Config.RangeInt(min=10,max=100000) public int bankMax = 2000;
+        @Config.RangeInt(min=1,max=64) public int slugSlotsBase = 3;
+        @Config.RangeInt(min=0,max=32) public int slugSlotsPerLevel = 2;
+        @Config.Comment("Biomass paid per second to heal one slug near the core. -1 turns healing off.")
+        @Config.RangeInt(min=-1,max=100) public int healCost = 1;
+        @Config.RangeInt(min=1,max=20) public int healPerLevel = 2;
+        @Config.RangeDouble(min=0,max=20) public double defenseDamage = 1.0D;
+        @Config.RangeInt(min=20,max=600) public int fusionTicks = 80;
+    }
+
     public static class Nest {
         @Config.Comment("Generate symbiote nests under meteor craters.")
         public boolean enabled = true;
@@ -256,6 +300,15 @@ public class VenomConfig {
         @Config.RangeInt(min=1,max=1000) public int clumpBiomass = 15;
     }
     public static class Boss {
+        @Config.Comment("Each phase has its own attacks (acid spit, snare, slam, barrage, crown storm). Turn off to keep only the lash, summons and spines.")
+        public boolean phaseAttacks = true;
+        @Config.Comment("Percent of damage the phase attacks deal on top of the boss damage scaling.")
+        @Config.RangeInt(min=0,max=1000) public int phaseAttackPercent = 100;
+        @Config.RangeDouble(min=0,max=100) public double spitDamage = 4.0D;
+        @Config.RangeDouble(min=0,max=100) public double snareDamage = 3.0D;
+        @Config.RangeDouble(min=0,max=100) public double slamDamage = 8.0D;
+        @Config.RangeDouble(min=0,max=100) public double barrageDamage = 6.0D;
+        @Config.RangeDouble(min=0,max=100) public double stormDamage = 10.0D;
         @Config.Comment("Boss evolution: biomass the boss needs in total to reach phases 1 to 5 (the first entry should stay 0).")
         public int[] phaseBiomass = {0, 80, 220, 450, 800};
         @Config.Comment("Percent of the base health the boss has in phases 1 to 5.")

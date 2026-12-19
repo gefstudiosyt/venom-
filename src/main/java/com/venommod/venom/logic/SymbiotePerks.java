@@ -75,6 +75,31 @@ public final class SymbiotePerks {
             if (player.isInWater()) {
                 WeaknessHandler.forceRetract(player, "Water shorts out the symbiote!");
             }
+        } else if (type == SymbioteType.TOXIN) {
+            player.removePotionEffect(MobEffects.POISON);
+            player.removePotionEffect(MobEffects.WITHER);
+            if (player.ticksExisted % 20 == 0) {
+                for (net.minecraft.entity.monster.EntityMob mob : player.world.getEntitiesWithinAABB(
+                        net.minecraft.entity.monster.EntityMob.class, player.getEntityBoundingBox().grow(4.0D))) {
+                    if (mob.isEntityAlive() && !ThrallHelper.isHiveMember(mob)) {
+                        mob.addPotionEffect(new PotionEffect(MobEffects.POISON, 60, 0));
+                    }
+                }
+            }
+        } else if (type == SymbioteType.AGENT_VENOM) {
+            player.addPotionEffect(new PotionEffect(MobEffects.SPEED, 60, 0, true, false));
+            player.addPotionEffect(new PotionEffect(MobEffects.JUMP_BOOST, 60, 0, true, false));
+        } else if (type == SymbioteType.KING_IN_BLACK) {
+            player.addPotionEffect(new PotionEffect(MobEffects.STRENGTH, 60, 0, true, false));
+            player.addPotionEffect(new PotionEffect(MobEffects.RESISTANCE, 60, 0, true, false));
+            if (player.ticksExisted % 20 == 0) {
+                for (net.minecraft.entity.monster.EntityMob mob : player.world.getEntitiesWithinAABB(
+                        net.minecraft.entity.monster.EntityMob.class, player.getEntityBoundingBox().grow(6.0D))) {
+                    if (mob.isEntityAlive() && !ThrallHelper.isHiveMember(mob)) {
+                        mob.addPotionEffect(new PotionEffect(MobEffects.SLOWNESS, 40, 1));
+                    }
+                }
+            }
         } else if (type == SymbioteType.EMBER) {
             player.addPotionEffect(new PotionEffect(MobEffects.FIRE_RESISTANCE, 60, 0, true, false));
             if (player.isInWater()) {

@@ -33,6 +33,8 @@ public class KeyBindings {
             new KeyBinding("key.venom.ability_select", Keyboard.KEY_Z, "key.categories.venom");
     public static final KeyBinding ABILITY_USE =
             new KeyBinding("key.venom.ability_use", Keyboard.KEY_X, "key.categories.venom");
+    public static final KeyBinding MUTATION =
+            new KeyBinding("key.venom.mutation", Keyboard.KEY_M, "key.categories.venom");
     public static final KeyBinding CLIMB =
             new KeyBinding("key.venom.climb", Keyboard.KEY_LCONTROL, "key.categories.venom");
 
@@ -50,6 +52,7 @@ public class KeyBindings {
         ClientRegistry.registerKeyBinding(COMMAND);
         ClientRegistry.registerKeyBinding(ABILITY_SELECT);
         ClientRegistry.registerKeyBinding(ABILITY_USE);
+        ClientRegistry.registerKeyBinding(MUTATION);
     }
 
     @SubscribeEvent
@@ -66,6 +69,7 @@ public class KeyBindings {
         if (COMMAND.isPressed()) send(9);
         if (ABILITY_SELECT.isPressed()) send(10);
         if (ABILITY_USE.isPressed()) send(11);
+        if (MUTATION.isPressed()) send(12);
     }
 
     private void send(int action) {

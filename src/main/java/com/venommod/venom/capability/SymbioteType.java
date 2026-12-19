@@ -23,7 +23,13 @@ public enum SymbioteType {
     /** Earth-bound: digs faster and sees in the dark underground. */
     QUARRY("quarry_suit", "quarry", "Quarry Venom", 1.0F),
     /** Night-born: strong after dark, sapped by open sunlight. */
-    ECLIPSE("eclipse_suit", "eclipse", "Eclipse Venom", 1.0F);
+    ECLIPSE("eclipse_suit", "eclipse", "Eclipse Venom", 1.0F),
+    /** Toxic: immune to poison and wither, and poisons hostile creatures around it. */
+    TOXIN("toxin_suit", "toxin", "Toxin", 1.0F),
+    /** Disciplined and quick: speed and jump while suited. */
+    AGENT_VENOM("agent_suit", "agent", "Agent Venom", 1.0F),
+    /** Ruler of darkness: strength, resistance and a chilling aura that slows hostile creatures. */
+    KING_IN_BLACK("king_suit", "king", "King in Black", 1.0F);
 
     private final String suitTexture;
     private final String entityTexture;
@@ -62,6 +68,9 @@ public enum SymbioteType {
             case EMBER: return 0xFFAA28;
             case QUARRY: return 0x96A05A;
             case ECLIPSE: return 0xAA78FF;
+            case TOXIN: return 0x8CE61E;
+            case AGENT_VENOM: return 0x8FA8C8;
+            case KING_IN_BLACK: return 0x5A4BC8;
             default: return 0xFFFFFF;
         }
     }

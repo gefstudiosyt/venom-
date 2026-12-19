@@ -50,6 +50,9 @@ public class EntitySymbiote extends EntityCreature {
     public static SymbioteType rollVariant(Random random) {
         if (random.nextInt(1000) < VenomConfig.meteor.royalChancePermille) return SymbioteType.ROYAL;
         if (random.nextInt(100) < VenomConfig.meteor.riotChance) return SymbioteType.RIOT;
+        if (random.nextInt(100) < VenomConfig.meteor.kingChance) return SymbioteType.KING_IN_BLACK;
+        if (random.nextInt(100) < VenomConfig.meteor.toxinChance) return SymbioteType.TOXIN;
+        if (random.nextInt(100) < VenomConfig.meteor.agentChance) return SymbioteType.AGENT_VENOM;
         if (random.nextInt(100) < VenomConfig.meteor.emberChance) return SymbioteType.EMBER;
         if (random.nextInt(100) < VenomConfig.meteor.quarryChance) return SymbioteType.QUARRY;
         if (random.nextInt(100) < VenomConfig.meteor.eclipseChance) return SymbioteType.ECLIPSE;

@@ -21,6 +21,7 @@ public class MessageSyncSymbiote implements IMessage {
     private int hiveFollowers;
     private int biomass;
     private long ticks;
+    private int mutations;
 
     public MessageSyncSymbiote() {}
 
@@ -34,6 +35,7 @@ public class MessageSyncSymbiote implements IMessage {
         hiveFollowers = cap.getHiveFollowers();
         biomass = cap.getBiomass();
         ticks = cap.getBondTicks();
+        mutations = cap.getMutations();
     }
 
     @Override
@@ -47,6 +49,7 @@ public class MessageSyncSymbiote implements IMessage {
         buffer.writeInt(hiveFollowers);
         buffer.writeInt(biomass);
         buffer.writeLong(ticks);
+        buffer.writeInt(mutations);
     }
 
     @Override
@@ -60,6 +63,7 @@ public class MessageSyncSymbiote implements IMessage {
         hiveFollowers = buffer.readInt();
         biomass = buffer.readInt();
         ticks = buffer.readLong();
+        mutations = buffer.readInt();
     }
 
     public static class Handler implements IMessageHandler<MessageSyncSymbiote, IMessage> {
@@ -81,6 +85,7 @@ public class MessageSyncSymbiote implements IMessage {
                 cap.setHiveFollowers(message.hiveFollowers);
                 cap.setBiomass(message.biomass);
                 cap.setBondTicks(message.ticks);
+                cap.setMutations(message.mutations);
             });
             return null;
         }

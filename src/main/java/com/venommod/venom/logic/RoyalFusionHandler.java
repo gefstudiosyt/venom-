@@ -17,6 +17,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.MobEffects;
 import net.minecraft.potion.PotionEffect;
+import net.minecraft.init.SoundEvents;
 import net.minecraft.util.EnumParticleTypes;
 import net.minecraft.util.SoundCategory;
 import net.minecraft.util.text.TextComponentString;
@@ -222,14 +223,35 @@ public final class RoyalFusionHandler {
                 b.getNavigator().tryMoveToXYZ(mx, my, mz, 1.6D);
             }
         } else {
-            // Phase 2: held together, glowing and joined by tendrils.
-            double gap = 0.3D + 0.1D * fusion.resultLevel;
-            a.setPositionAndUpdate(mx - gap, my, mz);
-            b.setPositionAndUpdate(mx + gap, my, mz);
+            // Phase 2: lifted off the ground, spinning around each other, pulled tighter as the fusion nears its end.
+            double progress = Math.min(1.0D, (elapsed - total / 2.0D) / Math.max(1.0D, total / 2.0D));
+            double gap = (0.3D + 0.1D * fusion.resultLevel) * (1.0D - 0.85D * progress * progress);
+            double spin = elapsed * (0.25D + 0.35D * progress);
+            double lift = Math.sin(Math.min(1.0D, progress * 1.4D) * Math.PI * 0.5D) * 0.7D;
+            a.setPositionAndUpdate(mx + Math.cos(spin) * gap, my + lift, mz + Math.sin(spin) * gap);
+            b.setPositionAndUpdate(mx - Math.cos(spin) * gap, my + lift, mz - Math.sin(spin) * gap);
             a.motionX = 0.0D;
+            a.motionY = 0.0D;
             a.motionZ = 0.0D;
             b.motionX = 0.0D;
+            b.motionY = 0.0D;
             b.motionZ = 0.0D;
+            a.fallDistance = 0.0F;
+            b.fallDistance = 0.0F;
+            if (world instanceof WorldServer && elapsed % 2 == 0) {
+                // a rising spiral of black wisps around the pair, tighter and faster as it builds
+                WorldServer server = (WorldServer) world;
+                for (int i = 0; i < 2 + fusion.resultLevel; i++) {
+                    double angle = spin * 1.5D + i * (Math.PI * 2.0D / (2 + fusion.resultLevel));
+                    double radius = 0.9D * (1.0D - 0.6D * progress);
+                    server.spawnParticle(EnumParticleTypes.SMOKE_LARGE, mx + Math.cos(angle) * radius,
+                            my + lift + 0.2D + progress * 0.8D, mz + Math.sin(angle) * radius, 1, 0.0D, 0.0D, 0.0D, 0.0D);
+                }
+            }
+            if (elapsed % 10 == 0) {
+                world.playSound(null, mx, my, mz, SoundEvents.ENTITY_SLIME_SQUISH, SoundCategory.NEUTRAL,
+                        0.8F, 0.5F + (float) progress * 0.9F);
+            }
         }
         if (elapsed % 5 == 0) {
             a.addPotionEffect(new PotionEffect(MobEffects.GLOWING, 12, 0, true, false));
@@ -284,10 +306,20 @@ public final class RoyalFusionHandler {
 
         if (world instanceof WorldServer) {
             WorldServer server = (WorldServer) world;
+            // flash, then a ring of black spreading outwards
+            server.spawnParticle(EnumParticleTypes.EXPLOSION_LARGE, mx, my + 0.5D, mz, 1, 0.0D, 0.0D, 0.0D, 0.0D);
+            server.spawnParticle(EnumParticleTypes.FIREWORKS_SPARK, mx, my + 0.5D, mz, 20, 0.2D, 0.2D, 0.2D, 0.15D);
+            for (int ring = 0; ring < 24; ring++) {
+                double angle = ring * (Math.PI * 2.0D / 24.0D);
+                server.spawnParticle(EnumParticleTypes.SMOKE_LARGE, mx, my + 0.3D, mz, 0,
+                        Math.cos(angle), 0.05D, Math.sin(angle), 0.25D);
+            }
             server.spawnParticle(EnumParticleTypes.SMOKE_LARGE, mx, my + 0.4D, mz, 25, 0.3D, 0.3D, 0.3D, 0.03D);
             server.spawnParticle(EnumParticleTypes.SPELL_WITCH, mx, my + 0.4D, mz, 30, 0.4D, 0.3D, 0.4D, 0.05D);
         }
         world.playSound(null, mx, my, mz, ModSounds.SYMBIOTE_BOND, SoundCategory.NEUTRAL, 1.0F, 0.6F);
+        world.playSound(null, mx, my, mz, SoundEvents.ENTITY_GENERIC_EXPLODE, SoundCategory.NEUTRAL, 0.5F, 1.6F);
+        evolved.addPotionEffect(new PotionEffect(MobEffects.RESISTANCE, 40, 3, true, false)); // the new body hardens
 
         // Re-balance the hive slots (normally unchanged: 2 x cost(level) = cost(level + 1)).
         ISymbiote cap = player.getCapability(CapabilityHandler.SYMBIOTE, null);
