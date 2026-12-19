@@ -68,7 +68,7 @@ public final class HungerHandler {
         ISymbiote cap = player.getCapability(CapabilityHandler.SYMBIOTE, null);
         if (!active(player, cap)) return;
 
-        float h = get(player) + VenomConfig.hunger.gainPerMinute / 60.0F;
+        float h = get(player) + (float) (VenomConfig.hunger.gainPerMinute / 60.0D);
         set(player, h);
         h = get(player);
 

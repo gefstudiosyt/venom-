@@ -299,7 +299,7 @@ public class TileHiveCore extends TileEntity implements ITickable {
                 mob.addPotionEffect(new PotionEffect(MobEffects.SLOWNESS, 50, level >= 3 ? 1 : 0));
                 if (level >= 3) {
                     mob.addPotionEffect(new PotionEffect(MobEffects.POISON, 50, 0));
-                    mob.attackEntityFrom(DamageSource.MAGIC, VenomConfig.hiveCore.defenseDamage * (level - 2));
+                    mob.attackEntityFrom(DamageSource.MAGIC, (float) (VenomConfig.hiveCore.defenseDamage * (level - 2)));
                 }
             }
         }
