@@ -282,6 +282,41 @@ public class VenomConfig {
         @Config.RangeInt(min=20,max=600) public int fusionTicks = 80;
     }
 
+    public static Hunger hunger = new Hunger();
+    public static Traits traits = new Traits();
+    public static Corrupted corrupted = new Corrupted();
+
+    public static class Hunger {
+        @Config.Comment("The symbiote grows hungry while the suit is on (Phase 3+). Kills and bites feed it; starvation weakens and then gnaws at the host.")
+        public boolean enabled = true;
+        @Config.Comment("Hunger (0-100) gained per minute with the suit on.")
+        @Config.RangeDouble(min=0,max=100) public double gainPerMinute = 6.0D;
+        @Config.Comment("Percent of the normal relief a kill gives.")
+        @Config.RangeInt(min=0,max=500) public int killReliefPercent = 100;
+        @Config.RangeInt(min=0,max=100) public int biteRelief = 10;
+        @Config.Comment("Damage every 5 seconds once hunger is 100 (never takes the host below 3 hearts). 0 = no gnawing.")
+        @Config.RangeDouble(min=0,max=20) public double gnawDamage = 1.0D;
+    }
+
+    public static class Traits {
+        @Config.Comment("Devoured Traits: killing a spider, blaze, creeper, enderman, slime, zombie or skeleton while suited grants its trait for a while.")
+        public boolean enabled = true;
+        @Config.RangeInt(min=1,max=10) public int minPhase = 6;
+        @Config.RangeInt(min=200,max=72000) public int durationTicks = 3600;
+    }
+
+    public static class Corrupted {
+        @Config.Comment("A feral Corrupted Symbiote occasionally hunts strong hosts at night in the Overworld.")
+        public boolean enabled = true;
+        @Config.RangeInt(min=1,max=10) public int minPhase = 5;
+        @Config.Comment("Percent chance per check (every checkIntervalTicks) that one appears.")
+        @Config.RangeInt(min=0,max=100) public int chancePercent = 10;
+        @Config.RangeInt(min=100,max=72000) public int checkIntervalTicks = 1200;
+        @Config.RangeDouble(min=5,max=1000) public double health = 90.0D;
+        @Config.RangeDouble(min=1,max=100) public double damage = 8.0D;
+        @Config.RangeInt(min=0,max=200) public int biomassSteal = 8;
+    }
+
     public static class Nest {
         @Config.Comment("Generate symbiote nests under meteor craters.")
         public boolean enabled = true;

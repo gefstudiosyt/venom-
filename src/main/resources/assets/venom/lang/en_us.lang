@@ -35,3 +35,4 @@ entity.venom.ancient_symbiote.name=The Ancient Symbiote
 tile.venom.cracked_symbiote_core.name=Cracked Symbiote Core
 key.venom.mutation=Mutations (cycle / Shift to buy)
 tile.venom.hive_core.name=Hive Core
+entity.venom.corrupted_symbiote.name=Corrupted Symbiote

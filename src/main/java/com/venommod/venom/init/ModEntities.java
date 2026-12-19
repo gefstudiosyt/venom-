@@ -34,6 +34,10 @@ public final class ModEntities {
                 com.venommod.venom.entity.EntityAncientSymbiote.class, "ancient_symbiote", 7, MainMod.instance,
                 96, 3, true, 0x120818, 0xD8C8A0);
 
+        EntityRegistry.registerModEntity(new ResourceLocation(Reference.MOD_ID, "corrupted_symbiote"),
+                com.venommod.venom.entity.EntityCorruptedSymbiote.class, "corrupted_symbiote", 8, MainMod.instance,
+                64, 3, true, 0x1A0508, 0xC02030);
+
         // Keep the rare natural encounters for wild, unbonded symbiote slugs.
         EntityRegistry.addSpawn(EntitySymbioteSlug.class, 3, 1, 2, EnumCreatureType.MONSTER,
                 Biomes.FOREST, Biomes.BIRCH_FOREST, Biomes.ROOFED_FOREST,

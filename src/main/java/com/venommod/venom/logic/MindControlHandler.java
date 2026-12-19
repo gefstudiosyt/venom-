@@ -68,6 +68,10 @@ public final class MindControlHandler {
                 message.append(" As the Royal Symbiote we can fuse sluglings (K) and command the hive (Y).");
             }
         }
+        if (level >= 3) {
+            String extra = (HungerHandler.statusText(player) + " " + TraitHandler.statusText(player)).trim();
+            if (!extra.isEmpty()) message.append(" ").append(extra);
+        }
         player.sendMessage(new TextComponentString(message.toString()));
         if (VenomConfig.biomass.enabled) {
             player.sendMessage(new TextComponentString("\u00a75[" + name + "] \u00a77Biomass: "

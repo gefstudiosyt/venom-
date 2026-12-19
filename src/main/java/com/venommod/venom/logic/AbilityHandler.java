@@ -151,6 +151,7 @@ public final class AbilityHandler {
         if (!begin(player, 3)) return;
         nearest.attackEntityFrom(DamageSource.causePlayerDamage(player), 3.0F);
         player.heal((float) VenomConfig.abilities.biteHeal);
+        HungerHandler.feed(player, VenomConfig.hunger.biteRelief);
         player.world.playSound(null, player.posX, player.posY, player.posZ,
                 SoundEvents.ENTITY_GENERIC_EAT, SoundCategory.PLAYERS, 1.0F, 0.5F);
     }
